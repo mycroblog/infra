@@ -139,7 +139,7 @@ module "mycroblog" {
   # billing section は書き出し先のデータセットがデプロイと同じプロジェクトにある前提のため使わない (下の billing を参照)
   billing = null
 
-  settings = merge(local.billing_settings, {
+  settings = merge(local.billing_settings, local.plugin_billing_settings, {
     # ボイスチャットは P2P。音声はブラウザ同士で直接やり取りし、サーバーは接続のためのメッセージだけを中継する。
     # voice_ice_transport_policy は既定の all のため、参加者同士が互いの IP アドレスを知りうる (プライバシーポリシーに記載)。
     voice                        = "p2p"
@@ -147,8 +147,12 @@ module "mycroblog" {
     voice_turn                   = "cloudflare"
     voice_turn_cloudflare_key_id = local.voice_turn_key_id
   })
-  # my-voice-turn-cloudflare-api-token。Cloudflare の TURN キーの API トークンを手動で登録する (下の voice_turn_key_id を参照)
-  secrets = ["voice_turn_cloudflare_api_token"]
+  secrets = [
+    # my-voice-turn-cloudflare-api-token。Cloudflare の TURN キーの API トークンを手動で登録する (下の voice_turn_key_id を参照)
+    "voice_turn_cloudflare_api_token",
+    # my-plugin-billing-token。my-billing-neon と同じ secret を読む。手動で登録する (billing-neon.tf を参照)
+    "plugin_billing_token",
+  ]
 }
 
 # domain mapping の証明書は、proxied = false で CNAME (ghs.googlehosted.com) のまま発行された (2026-11-09)。
@@ -206,7 +210,8 @@ locals {
   server_service_account = "my-server@${local.project_id}.iam.gserviceaccount.com"
 
   billing_settings = {
-    billing_sources    = "gcp"
+    # gcp は下の BigQuery エクスポート、plugin は Neon (billing-neon.tf)
+    billing_sources    = "gcp,plugin"
     billing_gcp_method = "bigquery"
     # Cloud Billing は請求先アカウントの ID のハイフンを _ に置き換える
     billing_gcp_table = "mycroblog.billing_export.gcp_billing_export_v1_013C46_7FFDEE_81C265"
