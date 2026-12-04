@@ -13,7 +13,7 @@ resource "github_repository" "my" {
   has_issues      = true
   has_projects    = false
   has_wiki        = false
-  has_discussions = false
+  has_discussions = true
 
   allow_merge_commit     = true
   allow_squash_merge     = true
@@ -51,14 +51,4 @@ resource "github_repository_dependabot_security_updates" "my" {
   enabled    = false
 
   depends_on = [github_repository_vulnerability_alerts.my]
-}
-
-# ruleset (protect-main) は GitHub 上で直接管理する。state からだけ外し、ruleset は消さない。
-# apply が済んだらこの removed ブロックも消してよい
-removed {
-  from = github_repository_ruleset.my_main
-
-  lifecycle {
-    destroy = false
-  }
 }
