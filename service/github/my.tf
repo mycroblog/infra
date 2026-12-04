@@ -4,11 +4,6 @@ import {
   id = "my"
 }
 
-import {
-  to = github_repository_ruleset.my_main
-  id = "my:25247951"
-}
-
 resource "github_repository" "my" {
   name         = "my"
   description  = "my, the mycroblog server, speaks ActivityPub and is written in Go. Start on one small machine or a scale-to-zero container with SQLite. When your community grows, move to PostgreSQL, a job queue, a stream broker and separate web and worker processes: same code, same data."
@@ -58,53 +53,12 @@ resource "github_repository_dependabot_security_updates" "my" {
   depends_on = [github_repository_vulnerability_alerts.my]
 }
 
-# main への変更は merge queue 経由のみとし、check の成功を必須にする。admin もバイパスできない。
-# NOTE: provider は pull_request の require_extra_approval_for_unattributed_changes に未対応。
-# ruleset を更新すると既定値に戻る可能性があるため、apply 後に GitHub 上で確認すること。
-resource "github_repository_ruleset" "my_main" {
-  repository  = github_repository.my.name
-  name        = "protect-main"
-  target      = "branch"
-  enforcement = "active"
+# ruleset (protect-main) は GitHub 上で直接管理する。state からだけ外し、ruleset は消さない。
+# apply が済んだらこの removed ブロックも消してよい
+removed {
+  from = github_repository_ruleset.my_main
 
-  conditions {
-    ref_name {
-      include = ["~DEFAULT_BRANCH"]
-      exclude = []
-    }
-  }
-
-  rules {
-    deletion         = true
-    non_fast_forward = true
-
-    pull_request {
-      # Organization のメンバーが 1 人のため承認は必須にしない
-      required_approving_review_count   = 0
-      dismiss_stale_reviews_on_push     = false
-      require_code_owner_review         = false
-      require_last_push_approval        = false
-      required_review_thread_resolution = false
-      allowed_merge_methods             = ["merge", "squash", "rebase"]
-    }
-
-    required_status_checks {
-      strict_required_status_checks_policy = false
-      do_not_enforce_on_create             = false
-
-      required_check {
-        context = "check"
-      }
-    }
-
-    merge_queue {
-      merge_method                      = "MERGE"
-      grouping_strategy                 = "ALLGREEN"
-      max_entries_to_build              = 2
-      min_entries_to_merge              = 1
-      max_entries_to_merge              = 5
-      min_entries_to_merge_wait_minutes = 1
-      check_response_timeout_minutes    = 60
-    }
+  lifecycle {
+    destroy = false
   }
 }
