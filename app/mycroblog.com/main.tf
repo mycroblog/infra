@@ -1,7 +1,9 @@
 # mycroblog.com: mycroblog の正式版。AWS の mycroblog-com アカウントの ap-southeast-1 に置く。
 # DB の Neon に東京リージョンがないため、rc と同じくシンガポールに寄せている。
-# 管理アカウントの認証情報から、mycroblog-com アカウントのロールを引き受けて操作する (service/aws/ci.tf)。
-# 手元では管理アカウントのプロファイルで実行する (例: AWS_PROFILE=mycroblog tofu plan)。
+# mycroblog-com アカウントの認証情報で実行する。mycroblog-aws のマイグレーション (migrate.sh) は apply する環境の
+# 認証情報で aws CLI を実行するため、provider の assume_role ではなく、実行する環境そのものがこのアカウントである必要がある。
+# CI では管理アカウントのロールから、このアカウントの tofu-plan / tofu-apply を引き受ける (aws-account-id、.github/workflows/tofu.yml)。
+# 手元では mycroblog-com のプロファイルで実行する (例: AWS_PROFILE=mycroblog-com tofu plan)。
 
 terraform {
   required_providers {
@@ -28,20 +30,9 @@ locals {
   domain     = "mycroblog.com"
 }
 
-# CI では plan / apply のジョブがそれぞれ tofu-plan / tofu-apply を渡す (.github/workflows/tofu.yml)。
-# 手元では管理アカウントの AdministratorAccess から OrganizationAccountAccessRole を引き受ける。
-variable "member_account_role" {
-  type    = string
-  default = "OrganizationAccountAccessRole"
-}
-
 provider "aws" {
   region              = local.region
   allowed_account_ids = [local.account_id]
-
-  assume_role {
-    role_arn = "arn:aws:iam::${local.account_id}:role/${var.member_account_role}"
-  }
 
   default_tags {
     tags = {
@@ -58,10 +49,6 @@ provider "aws" {
   alias               = "us_east_1"
   region              = "us-east-1"
   allowed_account_ids = [local.account_id]
-
-  assume_role {
-    role_arn = "arn:aws:iam::${local.account_id}:role/${var.member_account_role}"
-  }
 
   default_tags {
     tags = {

@@ -118,6 +118,21 @@ jobs:
         with:
           role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/tofu-plan
           aws-region: ${{ env.AWS_REGION }}
+      # aws-account-id のあるディレクトリは、そのメンバーアカウントの同名のロールを引き受けて、その認証情報で実行する。
+      # mycroblog-aws のマイグレーションは apply する環境の認証情報で aws CLI を実行するため。
+      # メンバーアカウントのロールの信頼ポリシーは sts:AssumeRole のみを許可するため、セッションタグは付けない
+      - id: member-account
+        run: |
+          if [ -f aws-account-id ]; then
+            echo "id=$(tr -d '[:space:]' < aws-account-id)" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.member-account.outputs.id != ''
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: arn:aws:iam::${{ steps.member-account.outputs.id }}:role/tofu-plan
+          role-chaining: true
+          role-skip-session-tagging: true
+          aws-region: ${{ env.AWS_REGION }}
       - id: github-app
         if: steps.github-app-key.outcome == 'success'
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -243,6 +258,21 @@ jobs:
       - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/tofu-apply
+          aws-region: ${{ env.AWS_REGION }}
+      # aws-account-id のあるディレクトリは、そのメンバーアカウントの同名のロールを引き受けて、その認証情報で実行する。
+      # mycroblog-aws のマイグレーションは apply する環境の認証情報で aws CLI を実行するため。
+      # メンバーアカウントのロールの信頼ポリシーは sts:AssumeRole のみを許可するため、セッションタグは付けない
+      - id: member-account
+        run: |
+          if [ -f aws-account-id ]; then
+            echo "id=$(tr -d '[:space:]' < aws-account-id)" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.member-account.outputs.id != ''
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: arn:aws:iam::${{ steps.member-account.outputs.id }}:role/tofu-apply
+          role-chaining: true
+          role-skip-session-tagging: true
           aws-region: ${{ env.AWS_REGION }}
       - id: github-app
         if: steps.github-app-key.outcome == 'success'
