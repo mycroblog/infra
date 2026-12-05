@@ -17,6 +17,7 @@ mycroblog のインフラを OpenTofu で管理するリポジトリです。
 | `app/*` | アプリケーションごとのリソース |
 | `app/mycroblog.com` | mycroblog.com (AWS の mycroblog-com アカウント。Route 53 のドメインとホストゾーン, アカウントの S3 パブリックアクセスブロックと EBS の既定の暗号化) |
 | `app/plugins.mycroblog.dev` | mycroblog/plugin の apt リポジトリ (R2 のバケット, Custom Domain と `/` の書き換え, アップロード用の R2 API トークン, 署名鍵と mycroblog/plugin の Environment `apt`) |
+| `app/status.mycroblog.dev` | 各サービスの死活監視とステータスページ (Better Stack の監視とステータスページ, `status.mycroblog.dev` の DNS レコード) |
 | `app/themes.mycroblog.dev` | mycroblog/theme のテーマカタログ (Custom Domain, R2 のバケット, デプロイ用の API トークンと mycroblog/theme の Environment `production`) |
 | `members.yaml` | メンバーと所属リスト。上記の各サービスに同期される |
 
