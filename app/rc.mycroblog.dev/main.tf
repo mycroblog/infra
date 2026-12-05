@@ -138,12 +138,21 @@ module "mycroblog" {
 
   # _Trace はコンソールの Trace explorer で us に作られていた。場所は変えられず、プロジェクトに 1 つしか持てないため、
   # モジュールの既定の region (asia-southeast1) ではなく us を指定している
-  observability = { trace_location = "us" }
+  # server_spans: Cloud Run が記録するリクエストのトレースの下に、サーバー自身のスパン (リクエスト、クエリ、ジョブ、配送) を足す。
+  # サーバーが Telemetry API に直接送り、記録したリクエストは応答の前に送るぶん 1 往復遅くなる
+  observability = {
+    trace_location = "us"
+    server_spans   = true
+  }
 
   # billing section は書き出し先のデータセットがデプロイと同じプロジェクトにある前提のため使わない (下の billing を参照)
   billing = null
 
   settings = merge(local.billing_settings, local.plugin_billing_settings, {
+    # 調査のため、親のサンプリングのないリクエストとジョブをすべて記録する (既定は 0.01)。
+    # rc は 1 分に 1 リクエスト程度なので、既定では 1 時間に 1 件も記録されないことがある。調査が終わったら外す
+    traces_sample_ratio = "1"
+
     # ボイスチャットは P2P。音声はブラウザ同士で直接やり取りし、サーバーは接続のためのメッセージだけを中継する。
     # voice_ice_transport_policy は既定の all のため、参加者同士が互いの IP アドレスを知りうる (プライバシーポリシーに記載)。
     voice                        = "p2p"
