@@ -35,10 +35,10 @@ locals {
       permission_set = "AdministratorAccess"
       account_id     = local.management_account_id
     }
-    "aws-administrator/AdministratorAccess/production" = {
+    "aws-administrator/AdministratorAccess/mycroblog-com" = {
       group          = "aws-administrator"
       permission_set = "AdministratorAccess"
-      account_id     = aws_organizations_account.production.id
+      account_id     = aws_organizations_account.mycroblog_com.id
     }
   }
 
