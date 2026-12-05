@@ -18,7 +18,7 @@ locals {
 }
 
 module "mycroblog" {
-  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/mycroblog-aws?ref=3412bfbb6d53d6b491815566e412d93bc5b23491"
+  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/mycroblog-aws?ref=3e5b0bd131863a0c5b00606ac2583ff2170549e8"
 
   host = local.domain
   image = {
@@ -141,7 +141,7 @@ resource "aws_acm_certificate_validation" "cloudfront" {
 # internal のモジュールは入出力の互換性が保証されないため、ref を上げるときは差分を確認すること。
 
 module "db" {
-  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/modules/internal/db-neon?ref=3412bfbb6d53d6b491815566e412d93bc5b23491"
+  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/modules/internal/db-neon?ref=3e5b0bd131863a0c5b00606ac2583ff2170549e8"
 
   org_id    = local.neon_org_id
   name      = "mycroblog-com"

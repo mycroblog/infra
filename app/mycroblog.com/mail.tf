@@ -101,19 +101,3 @@ resource "aws_sns_topic_subscription" "ses_feedback" {
   endpoint_auto_confirms          = true
   confirmation_timeout_in_minutes = 5
 }
-
-# サーバーは SES v2 の SendEmail を Raw (MIME) で呼ぶため ses:SendRawEmail が要るが、mycroblog-aws は ses:SendEmail しか許可しない。
-# mycroblog/my で直り ref を上げたら削除する
-resource "aws_iam_role_policy" "ses_send_raw" {
-  name = "ses-send-raw"
-  role = "my-task" # mycroblog-aws のタスクのロール (<name>-task)
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Effect   = "Allow"
-      Action   = "ses:SendRawEmail"
-      Resource = "arn:aws:ses:${local.region}:${local.account_id}:identity/${local.domain}"
-    }]
-  })
-}
