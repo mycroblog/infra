@@ -5,8 +5,8 @@ resource "betteruptime_status_page" "this" {
   subdomain     = "mycroblog"
   custom_domain = local.host
   timezone      = "Tokyo"
-  subscribable  = true
-  published     = true
+  # 購読 (subscribable) は Free プランでは変更できない
+  published = true
 }
 
 resource "betteruptime_status_page_section" "services" {
