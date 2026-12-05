@@ -17,8 +17,9 @@ locals {
   management_account_id = "787286314396"
   # IAM Identity Center のホームリージョン
   region = "ap-northeast-1"
-  # メンバーアカウントで使えるリージョン (scp.tf)。us-east-1 は CloudFront の証明書などで必要になる
-  allowed_regions = ["ap-northeast-1", "us-east-1"]
+  # メンバーアカウントで使えるリージョン (scp.tf)。us-east-1 は CloudFront の証明書などで必要になる。
+  # ap-southeast-1 は mycroblog.com を Neon (東京リージョンがない) の近くに置くため
+  allowed_regions = ["ap-northeast-1", "ap-southeast-1", "us-east-1"]
 
   directory = yamldecode(file("${path.module}/../../members.yaml"))
 }
@@ -63,6 +64,18 @@ provider "aws" {
   assume_role {
     role_arn = "arn:aws:iam::${aws_organizations_account.mycroblog_com.id}:role/${var.member_account_role}"
   }
+
+  default_tags {
+    tags = {
+      ManagedBy = "mycroblog/infra"
+    }
+  }
+}
+
+provider "aws" {
+  alias               = "ap_southeast_1"
+  region              = "ap-southeast-1"
+  allowed_account_ids = [local.management_account_id]
 
   default_tags {
     tags = {

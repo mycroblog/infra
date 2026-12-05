@@ -85,3 +85,43 @@ resource "aws_guardduty_member" "us_east_1" {
 
   depends_on = [aws_guardduty_organization_configuration.us_east_1]
 }
+
+resource "aws_guardduty_detector" "ap_southeast_1" {
+  provider = aws.ap_southeast_1
+
+  enable                       = true
+  finding_publishing_frequency = "FIFTEEN_MINUTES"
+}
+
+resource "aws_guardduty_organization_admin_account" "ap_southeast_1" {
+  provider = aws.ap_southeast_1
+
+  admin_account_id = local.management_account_id
+
+  depends_on = [aws_organizations_organization.this, aws_guardduty_detector.ap_southeast_1]
+}
+
+resource "aws_guardduty_organization_configuration" "ap_southeast_1" {
+  provider = aws.ap_southeast_1
+
+  detector_id                      = aws_guardduty_detector.ap_southeast_1.id
+  auto_enable_organization_members = "ALL"
+
+  depends_on = [aws_guardduty_organization_admin_account.ap_southeast_1]
+}
+
+resource "aws_guardduty_member" "ap_southeast_1" {
+  provider = aws.ap_southeast_1
+  for_each = local.guardduty_members
+
+  detector_id = aws_guardduty_detector.ap_southeast_1.id
+  account_id  = each.value.id
+  email       = each.value.email
+  invite      = false
+
+  lifecycle {
+    ignore_changes = [email, invite]
+  }
+
+  depends_on = [aws_guardduty_organization_configuration.ap_southeast_1]
+}
