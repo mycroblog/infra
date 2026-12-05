@@ -11,6 +11,7 @@ lists:
   - ops
   - gcp-billing-admins
   - gcp-organization-admins
+  - aws-administrator
   - sponsors
 
 # GitHub login をキーにする
@@ -28,4 +29,5 @@ members:
       - ops
       - gcp-billing-admins
       - gcp-organization-admins
+      - aws-administrator
       - sponsors
