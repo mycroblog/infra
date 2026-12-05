@@ -7,7 +7,7 @@
 #   tofu apply -target=module.mycroblog.module.secrets -target=module.mycroblog.module.kek_secrets_manager
 #   tofu apply -target=aws_secretsmanager_secret_version.database_url -target=aws_secretsmanager_secret_version.database_url_pooled
 #   tofu output kek  # の command で KEK を、my-vapid-key を同様に取り出し、このアカウントの外に保管する
-# apply を実行する環境には aws と jq が必要 (migrate.sh)。
+# apply を実行する環境には aws と jq、このアカウントの認証情報が必要 (migrate.sh)。
 
 locals {
   # サーバーのイメージ。変えると apply がアップグレードになる
