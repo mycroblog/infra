@@ -27,12 +27,13 @@ resource "betteruptime_status_page_resource" "this" {
   widget_type            = "history"
 }
 
-# Better Stack が証明書を発行するため、プロキシしない
+# Better Stack が証明書を発行するため、プロキシしない。
+# 向き先は https://betterstack.com/docs/uptime/custom-subdomain/ のもの (status.betteruptime.com は Cloudflare 上にあり、エラー 1014 になる)
 resource "cloudflare_dns_record" "status" {
   zone_id = local.zone_id
   type    = "CNAME"
   name    = local.host
-  content = "status.betteruptime.com"
+  content = "statuspage.betteruptime.com"
   ttl     = 1 # Auto
   proxied = false
 }
