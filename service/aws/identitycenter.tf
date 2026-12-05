@@ -2,10 +2,10 @@
 # ID ソースは Google (mycroblog.dev) の SAML。SCIM はグループを同期できないため使わず、ここで作成する。
 # SAML の Name ID (Primary email) と照合するため、ユーザー名は google_account にする。
 locals {
-  # members.yaml の aws- で始まるリストを Identity Center のグループにする
-  identity_center_groups = toset([for list in local.directory.lists : list if startswith(list, "aws-")])
+  # account_assignments で使う members.yaml のリストを Identity Center のグループにする
+  identity_center_groups = toset([for assignment in values(local.account_assignments) : assignment.group])
 
-  # GitHub login => メンバー。aws- のリストに所属するメンバーのみ
+  # GitHub login => メンバー。Identity Center のグループになるリストに所属するメンバーのみ
   identity_center_users = {
     for login, member in local.directory.members : login => member
     if length(setintersection(member.lists, local.identity_center_groups)) > 0
@@ -34,6 +34,11 @@ locals {
       group          = "aws-administrator"
       permission_set = "AdministratorAccess"
       account_id     = local.management_account_id
+    }
+    "aws-administrator/AdministratorAccess/production" = {
+      group          = "aws-administrator"
+      permission_set = "AdministratorAccess"
+      account_id     = aws_organizations_account.production.id
     }
   }
 

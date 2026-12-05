@@ -12,6 +12,7 @@ lists:
   - gcp-billing-admins
   - gcp-organization-admins
   - aws-administrator
+  - aws-production
   - sponsors
 
 # GitHub login をキーにする
@@ -30,4 +31,5 @@ members:
       - gcp-billing-admins
       - gcp-organization-admins
       - aws-administrator
+      - aws-production
       - sponsors
