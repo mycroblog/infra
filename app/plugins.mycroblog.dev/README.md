@@ -27,11 +27,12 @@ Environment `apt` には次の値を登録します。
 
 ## 署名鍵のローテーション
 
-apt の利用者は、手元にある公開鍵 (`signed-by`) で署名を検証します。新しい鍵で署名する前に、新しい公開鍵を利用者に届けておく必要があります。
+apt の利用者は、手元にある公開鍵 (`signed-by`) で署名を検証します。公開鍵は mycroblog/plugin の `mycroblog-archive-keyring` パッケージ (`deb/keyring/mycroblog-archive-keyring.asc`) で配られ、各プラグインがこのパッケージを推奨しています。新しい鍵で署名する前に、新しい公開鍵をこのパッケージで利用者に届けておく必要があります。mycroblog/plugin の `deb/publish.sh` は、keyring にない鍵での署名を拒否するので、順番を誤っても公開が止まるだけで、利用者側は壊れません。
 
-1. `signing.tf` の `apt_signing_keys` に新しい世代を足して apply します。署名はまだ古い鍵のままです。新しい公開鍵は `tofu output apt_signing_keys` で読めます。mycroblog/plugin は今 `APT_SIGNING_KEY` から公開鍵を作っているので、新旧両方の鍵を配る方法を mycroblog/plugin と決めてから進めます。
-2. 利用者に新しい鍵が行き渡ったら、`apt_signing_key` を新しい世代に切り替えて apply します。`APT_SIGNING_KEY` が新しい鍵になります。
-3. 古い鍵を配るのをやめる時は、`apt_signing_keys` から古い世代を外し、`removed` ブロックで state から外します (`prevent_destroy` が付いているため)。
+1. **鍵を足す** (このリポジトリ): `signing.tf` の `apt_signing_keys` に新しい世代を足して apply します。署名はまだ古い鍵のままです。
+2. **公開鍵を配る** (mycroblog/plugin): `tofu output -json apt_signing_keys` で新しい公開鍵を読み、`deb/keyring/mycroblog-archive-keyring.asc` に足して、`deb/keyring/nfpm.yaml` の version を上げた PR を出します。リリースで新しい keyring が公開されます。
+3. **署名を切り替える** (このリポジトリ): 利用者に新しい keyring が行き渡ったら、`apt_signing_key` を新しい世代に切り替えて apply します。`APT_SIGNING_KEY` と `APT_SIGNING_KEY_PASSPHRASE` が新しい鍵になります。
+4. **古い鍵を外す**: mycroblog/plugin の keyring から古い鍵を外して version を上げ、このリポジトリでは `apt_signing_keys` から古い世代を外して、`removed` ブロックで state から外します (`prevent_destroy` が付いているため)。
 
 ## トークンの作り直し
 

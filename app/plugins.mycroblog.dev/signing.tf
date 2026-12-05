@@ -4,7 +4,7 @@
 # 失効証明書は保管しない (秘密鍵が state にあるので、必要になったらいつでも作れる)。
 #
 # 鍵は世代ごとに作る。ローテーションでは apt_signing_keys に新しい世代を足し、apt_signing_key をそれに切り替える
-# (README.md の「署名鍵のローテーション」を参照)。
+# 公開鍵は mycroblog/plugin の mycroblog-archive-keyring で配る (README.md の「署名鍵のローテーション」を参照)。
 locals {
   apt_signing_keys = toset(["2026"])
   # Secret APT_SIGNING_KEY に入れる、いま署名に使う世代
