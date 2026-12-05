@@ -2,9 +2,7 @@
 # 中身 (reprepro の出力) は mycroblog/plugin の GitHub Actions がタグ plugins/*/v* から R2 にアップロードする。
 # ここではバケット、公開用のドメイン、アップロード用の R2 API トークンと、それを渡す Environment apt を管理する。
 #
-# 公開範囲はバケット単位でしか決められず、プレフィックスごとに非公開にできないため、バケットを 2 つに分ける。
-#   - mycroblog-plugins       (公開): apt/dists/, apt/pool/, apt/mycroblog.asc
-#   - mycroblog-plugins-state (非公開): reprepro の db/ と conf/。CI だけが読み書きする
+# バケット mycroblog-plugins は plugins.mycroblog.dev で公開する。
 # Cache-Control はアップロード時にオブジェクトごとに付ける (pool/ は immutable、dists/ は no-cache)。
 # キャッシュルールや purge 用のトークンは要らない。
 #
@@ -42,7 +40,6 @@ locals {
   host       = "plugins.mycroblog.dev"
 
   public_bucket = "mycroblog-plugins"
-  state_bucket  = "mycroblog-plugins-state"
 
   repository  = "plugin"
   environment = "apt"
