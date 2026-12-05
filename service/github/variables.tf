@@ -7,13 +7,6 @@ locals {
   }
 }
 
-import {
-  for_each = local.actions_variables
-
-  to = github_actions_variable.infra[each.key]
-  id = "infra:${each.key}"
-}
-
 resource "github_actions_variable" "infra" {
   for_each = local.actions_variables
 

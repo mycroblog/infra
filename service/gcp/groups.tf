@@ -21,16 +21,6 @@ locals {
   ]...)
 }
 
-import {
-  to = google_cloud_identity_group_membership.member["gcp-billing-admins/rosylilly"]
-  id = "groups/049x2ik51bwxsek/memberships/102665357578877479116"
-}
-
-import {
-  to = google_cloud_identity_group_membership.member["gcp-organization-admins/rosylilly"]
-  id = "groups/04d34og82d9om6n/memberships/102665357578877479116"
-}
-
 resource "google_cloud_identity_group_membership" "member" {
   for_each = local.cloud_identity_group_memberships
 

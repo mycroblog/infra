@@ -14,7 +14,7 @@ terraform {
   required_version = ">= 1.11"
 
   required_providers {
-    # mycroblog-gcp が >= 8.0, < 9.0 に固定している (v0.1.0-rc.15 から)
+    # mycroblog-gcp が >= 8.0, < 9.0 に固定している
     google = {
       source  = "hashicorp/google"
       version = "~> 8.0"
@@ -136,8 +136,8 @@ module "mycroblog" {
     database_size_limit_bytes = 800 * 1000 * 1000
   }
 
-  # rc にはコンソールの Trace explorer で作られた _Trace が us にすでにある。場所は変えられず、プロジェクトに 1 つしか持てないため、
-  # モジュールの既定の region (asia-southeast1) ではなく us を指定し、既存のバケットを import している (下の import を参照)
+  # _Trace はコンソールの Trace explorer で us に作られていた。場所は変えられず、プロジェクトに 1 つしか持てないため、
+  # モジュールの既定の region (asia-southeast1) ではなく us を指定している
   observability = { trace_location = "us" }
 
   # billing section は書き出し先のデータセットがデプロイと同じプロジェクトにある前提のため使わない (下の billing を参照)
@@ -157,13 +157,6 @@ module "mycroblog" {
     # my-plugin-billing-token。my-billing-neon と同じ secret を読む。手動で登録する (billing-neon.tf を参照)
     "plugin_billing_token",
   ]
-}
-
-# Trace explorer で作られた us の _Trace (observability = { trace_location = "us" } を参照)。
-# Google は _Trace を誰にも消させないため、モジュールは destroy で state から外すだけにしている
-import {
-  to = module.mycroblog.module.observability.google_observability_bucket.trace[0]
-  id = "${local.project_id}/us/_Trace"
 }
 
 # domain mapping の証明書は、proxied = false で CNAME (ghs.googlehosted.com) のまま発行された (2026-11-09)。
