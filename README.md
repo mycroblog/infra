@@ -58,7 +58,7 @@ PR を作成できるのは collaborator のみで、Issue は無効にしてい
    - GitHub Organization への招待が送られ、`lists` と同名のチームに追加されます。
    - Cloudflare から転送先アドレスの確認メールが届きます。本人がリンクを開くまで、メーリングリストと個人宛のメールは転送されません。
    - `google_account` が `@mycroblog.dev` のアドレスであれば、そのアドレス宛のメールが転送先アドレスへ転送されます。
-   - `lists` に `gcp-billing-admins` / `gcp-organization-admins` があれば、同名の Cloud Identity Group に追加されます。
+   - `lists` に `gcp-billing-admins` / `gcp-organization-admins` / `aws-administrator` があれば、同名の Cloud Identity Group に追加されます。
 
 ### メンバーの削除
 
@@ -69,6 +69,7 @@ PR を作成できるのは collaborator のみで、Issue は無効にしてい
 
 `members.yaml` の `lists` に追加すると、`<name>@mycroblog.dev` のメーリングリストと同名の GitHub チームが作成されます。
 Cloud Identity Group と同期する場合は、`service/gcp/groups.tf` の `cloud_identity_groups` に Group を追加してください。
+Group がまだ無ければ、同じファイルの `google_cloud_identity_group.list` に追加すると作成されます。
 
 ## ライセンス
 
