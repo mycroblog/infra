@@ -34,12 +34,6 @@ data "google_secret_manager_secret_version" "member_emails" {
   secret = "member-emails"
 }
 
-# 確認済みの既存アドレス。member-emails の rosylilly の値と一致している必要がある。
-import {
-  to = cloudflare_email_routing_address.member["rosylilly"]
-  id = "994aaaf195ab62477609d5dd730e0b8f/b36c15b0ca50464186d969714123723f"
-}
-
 # 作成すると確認メールが送られ、本人がリンクを開くまで転送されない
 resource "cloudflare_email_routing_address" "member" {
   for_each = toset(keys(local.directory.members))

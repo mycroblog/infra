@@ -14,11 +14,6 @@ locals {
   ]...)
 }
 
-import {
-  to = github_membership.member["rosylilly"]
-  id = "mycroblog:rosylilly"
-}
-
 resource "github_membership" "member" {
   for_each = local.directory.members
 

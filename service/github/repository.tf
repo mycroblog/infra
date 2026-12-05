@@ -1,8 +1,3 @@
-import {
-  to = github_repository.infra
-  id = "infra"
-}
-
 resource "github_repository" "infra" {
   name       = "infra"
   visibility = "public"
