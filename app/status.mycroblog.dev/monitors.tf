@@ -38,9 +38,7 @@ resource "betteruptime_monitor" "this" {
   confirmation_period = 60
   recovery_period     = 180
 
-  # 証明書とドメインの期限切れも検知する
-  ssl_expiration    = 14
-  domain_expiration = 30
+  # 証明書とドメインの期限切れの検知 (ssl_expiration, domain_expiration) は Free プランでは使えない
 
   email = true
   call  = false
