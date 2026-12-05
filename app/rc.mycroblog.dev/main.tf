@@ -48,8 +48,8 @@ locals {
   media_host = "rc-media.mycroblog.dev" # Universal SSL の対象になるよう 1 階層にしている
 
   # サーバーのイメージ。変えると apply がアップグレードになる (module "mycroblog" を参照)
-  version      = "0.1.0-rc.15"
-  image_digest = "sha256:81d6ed104a24cdd1c6b929bb2bdb3da18fc35a781c7d51630d99be7b7a1ed619"
+  version      = "0.1.0-rc.16"
+  image_digest = "sha256:79d4b4f0a47154026ed394fbcaaf4463b04ac1966580db32de210633be077933"
 
   cloudflare_zone_id = "d1efd91243643b316be9e4fa39dbd265" # mycroblog.dev
   neon_org_id        = "org-summer-tree-22909412"
@@ -79,7 +79,7 @@ variable "console_enabled" {
 # データを消すリリースでは、upgrade.allow_destructive_for にそのバージョンを入れると my upgrade に -allow-destructive が付く
 # (version と一致するときだけ効くので、残しておいても次のリリースでは効かない)。
 module "mycroblog" {
-  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/mycroblog-gcp?ref=v0.1.0-rc.15&depth=1"
+  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/mycroblog-gcp?ref=v0.1.0-rc.16&depth=1"
 
   project_id = local.project_id
   region     = local.region
@@ -136,20 +136,14 @@ module "mycroblog" {
     database_size_limit_bytes = 800 * 1000 * 1000
   }
 
-  # v0.1.0-rc.15 から observability-gcp は Cloud Trace の _Trace バケットを region (asia-southeast1) に作る。
-  # rc にはコンソールの Trace explorer で作られた _Trace が us にすでにあり、場所は変えられず、プロジェクトに 1 つしか持てないため、
-  # traces は settings にしてモジュールにバケットを作らせない。Cloud Run のトレースはそのまま us の _Trace に入る。
-  # cloudtrace / telemetry / observability の API は有効にしてある。
-  # mycroblog-gcp で _Trace の場所を指定できるようになったら、cloud-trace に戻して us の _Trace を import する
-  observability = { traces = "settings" }
+  # rc にはコンソールの Trace explorer で作られた _Trace が us にすでにある。場所は変えられず、プロジェクトに 1 つしか持てないため、
+  # モジュールの既定の region (asia-southeast1) ではなく us を指定し、既存のバケットを import している (下の import を参照)
+  observability = { trace_location = "us" }
 
   # billing section は書き出し先のデータセットがデプロイと同じプロジェクトにある前提のため使わない (下の billing を参照)
   billing = null
 
   settings = merge(local.billing_settings, local.plugin_billing_settings, {
-    # observability.traces = settings のため、cloud-trace のときにモジュールが入れる値をここで入れる (Cloud Run がトレースを送る)
-    traces_exporter = "none"
-
     # ボイスチャットは P2P。音声はブラウザ同士で直接やり取りし、サーバーは接続のためのメッセージだけを中継する。
     # voice_ice_transport_policy は既定の all のため、参加者同士が互いの IP アドレスを知りうる (プライバシーポリシーに記載)。
     voice                        = "p2p"
@@ -163,6 +157,13 @@ module "mycroblog" {
     # my-plugin-billing-token。my-billing-neon と同じ secret を読む。手動で登録する (billing-neon.tf を参照)
     "plugin_billing_token",
   ]
+}
+
+# Trace explorer で作られた us の _Trace (observability = { trace_location = "us" } を参照)。
+# Google は _Trace を誰にも消させないため、モジュールは destroy で state から外すだけにしている
+import {
+  to = module.mycroblog.module.observability.google_observability_bucket.trace[0]
+  id = "${local.project_id}/us/_Trace"
 }
 
 # domain mapping の証明書は、proxied = false で CNAME (ghs.googlehosted.com) のまま発行された (2026-11-09)。
@@ -186,7 +187,7 @@ locals {
 # internal のモジュールは入出力の互換性が保証されないため、ref を上げるときはリリース間の差分を確認すること。
 
 module "db" {
-  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/modules/internal/db-neon?ref=v0.1.0-rc.15&depth=1"
+  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/modules/internal/db-neon?ref=v0.1.0-rc.16&depth=1"
 
   org_id    = local.neon_org_id
   region_id = "aws-ap-southeast-1"
