@@ -3,10 +3,23 @@ resource "aws_organizations_organization" "this" {
   feature_set = "ALL"
 
   aws_service_access_principals = [
+    "iam.amazonaws.com",
     "sso.amazonaws.com",
   ]
 
   enabled_policy_types = [
     "SERVICE_CONTROL_POLICY",
   ]
+}
+
+# メンバーアカウントの root ユーザーを管理アカウントから一元管理する。
+# 新しく作るメンバーアカウントには root の認証情報 (パスワード, MFA, アクセスキー) が作られず、
+# root でしかできない操作は管理アカウントから特権セッションで行う。
+resource "aws_iam_organizations_features" "this" {
+  enabled_features = [
+    "RootCredentialsManagement",
+    "RootSessions",
+  ]
+
+  depends_on = [aws_organizations_organization.this]
 }
