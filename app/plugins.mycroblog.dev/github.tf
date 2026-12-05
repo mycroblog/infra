@@ -42,6 +42,10 @@ resource "github_actions_environment_variable" "apt" {
     R2_ACCOUNT_ID    = local.account_id
     R2_PUBLIC_BUCKET = cloudflare_r2_bucket.public.name
     R2_STATE_BUCKET  = cloudflare_r2_bucket.state.name
+
+    # 全世代の公開鍵の ASCII armor を世代順に連結したもの。apt/mycroblog.asc はここから作る。
+    # ローテーションの間は古い鍵と新しい鍵の両方が入り、署名を切り替える前に利用者へ新しい鍵を届けられる
+    APT_PUBLIC_KEYS = join("\n", [for k in sort(local.apt_signing_keys) : trimspace(gpg_key_pair.apt_signing[k].public_key)])
   }
 
   repository    = local.repository
@@ -54,6 +58,10 @@ resource "github_actions_environment_secret" "apt" {
   for_each = {
     R2_ACCESS_KEY_ID     = cloudflare_account_token.apt.id
     R2_SECRET_ACCESS_KEY = sha256(cloudflare_account_token.apt.value)
+
+    # ASCII armor にした秘密鍵 (gpg --export-secret-keys --armor と同じ形)。パスフレーズで鍵がかかっている
+    APT_SIGNING_KEY            = gpg_key_pair.apt_signing[local.apt_signing_key].private_key
+    APT_SIGNING_KEY_PASSPHRASE = random_password.apt_signing[local.apt_signing_key].result
   }
 
   repository  = local.repository
@@ -61,6 +69,3 @@ resource "github_actions_environment_secret" "apt" {
   secret_name = each.key
   value       = each.value
 }
-
-# APT_SIGNING_KEY (と、鍵にパスフレーズを付けるなら APT_SIGNING_KEY_PASSPHRASE) は手で登録する。
-# 秘密鍵を state に入れないため、OpenTofu では作らない。手順はこのディレクトリの README.md の「apt の署名鍵」を参照。

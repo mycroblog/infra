@@ -8,7 +8,7 @@
 # Cache-Control はアップロード時にオブジェクトごとに付ける (pool/ は immutable、dists/ は no-cache)。
 # キャッシュルールや purge 用のトークンは要らない。
 #
-# apt の署名鍵 (Secret APT_SIGNING_KEY) は OpenTofu では作らない (README.md を参照)。
+# apt の署名鍵もここで作り、Environment apt に渡す (signing.tf を参照)。
 
 terraform {
   required_providers {
@@ -19,6 +19,14 @@ terraform {
     github = {
       source  = "integrations/github"
       version = "~> 6.0"
+    }
+    gpg = {
+      source  = "terraform-provider-gpg/gpg"
+      version = "~> 0.2"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.7"
     }
   }
 
