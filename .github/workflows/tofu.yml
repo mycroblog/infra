@@ -106,6 +106,7 @@ jobs:
           secrets: |-
             cloudflare-api-token:${{ env.GCP_PROJECT_ID }}/cloudflare-api-token-plan
             neon-api-key:${{ env.GCP_PROJECT_ID }}/neon-api-key-plan
+            betterstack-api-token:${{ env.GCP_PROJECT_ID }}/betterstack-api-token-plan
       - id: github-app-key
         if: vars.TOFU_GITHUB_PLAN_APP_CLIENT_ID != ''
         uses: google-github-actions/get-secretmanager-secrets@bc9c54b29fdffb8a47776820a7d26e77b379d262 # v3.0.0
@@ -138,6 +139,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ steps.secrets.outputs.cloudflare-api-token }}
           NEON_API_KEY: ${{ steps.secrets.outputs.neon-api-key }}
+          BETTERUPTIME_API_TOKEN: ${{ steps.secrets.outputs.betterstack-api-token }}
           GITHUB_TOKEN: ${{ steps.github-app.outputs.token }}
         run: |
           set +e
@@ -230,6 +232,7 @@ jobs:
           secrets: |-
             cloudflare-api-token:${{ env.GCP_PROJECT_ID }}/cloudflare-api-token-apply
             neon-api-key:${{ env.GCP_PROJECT_ID }}/neon-api-key-apply
+            betterstack-api-token:${{ env.GCP_PROJECT_ID }}/betterstack-api-token-apply
       - id: github-app-key
         if: vars.TOFU_GITHUB_APPLY_APP_CLIENT_ID != ''
         uses: google-github-actions/get-secretmanager-secrets@bc9c54b29fdffb8a47776820a7d26e77b379d262 # v3.0.0
@@ -252,5 +255,6 @@ jobs:
       - env:
           CLOUDFLARE_API_TOKEN: ${{ steps.secrets.outputs.cloudflare-api-token }}
           NEON_API_KEY: ${{ steps.secrets.outputs.neon-api-key }}
+          BETTERUPTIME_API_TOKEN: ${{ steps.secrets.outputs.betterstack-api-token }}
           GITHUB_TOKEN: ${{ steps.github-app.outputs.token }}
         run: tofu apply -auto-approve -no-color -concise
