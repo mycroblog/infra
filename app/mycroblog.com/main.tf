@@ -1,4 +1,5 @@
-# mycroblog.com: mycroblog の正式版。AWS の mycroblog-com アカウントに置く。
+# mycroblog.com: mycroblog の正式版。AWS の mycroblog-com アカウントの ap-southeast-1 に置く。
+# DB の Neon に東京リージョンがないため、rc と同じくシンガポールに寄せている。
 # 管理アカウントの認証情報から、mycroblog-com アカウントのロールを引き受けて操作する (service/aws/ci.tf)。
 # 手元では管理アカウントのプロファイルで実行する (例: AWS_PROFILE=mycroblog tofu plan)。
 
@@ -7,6 +8,11 @@ terraform {
     aws = {
       source  = "hashicorp/aws"
       version = "~> 6.0"
+    }
+    # db-neon が完全一致で固定している
+    neon = {
+      source  = "kislerdm/neon"
+      version = "0.18.0"
     }
   }
 
@@ -18,7 +24,7 @@ terraform {
 
 locals {
   account_id = "368838190480" # mycroblog-com
-  region     = "ap-northeast-1"
+  region     = "ap-southeast-1"
   domain     = "mycroblog.com"
 }
 
@@ -43,6 +49,9 @@ provider "aws" {
     }
   }
 }
+
+# API キーは環境変数 NEON_API_KEY で渡す
+provider "neon" {}
 
 # Route 53 Domains と、リージョンごとの設定 (EBS) 用
 provider "aws" {
