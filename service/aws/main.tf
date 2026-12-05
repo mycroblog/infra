@@ -23,6 +23,14 @@ locals {
   directory = yamldecode(file("${path.module}/../../members.yaml"))
 }
 
+# メンバーアカウントで引き受けるロール。
+# CI では plan / apply のジョブがそれぞれ tofu-plan / tofu-apply を渡す (.github/workflows/tofu.yml)。
+# 手元では管理アカウントの AdministratorAccess から OrganizationAccountAccessRole を引き受ける。
+variable "member_account_role" {
+  type    = string
+  default = "OrganizationAccountAccessRole"
+}
+
 provider "aws" {
   region              = local.region
   allowed_account_ids = [local.management_account_id]
@@ -39,6 +47,22 @@ provider "aws" {
   alias               = "us_east_1"
   region              = "us-east-1"
   allowed_account_ids = [local.management_account_id]
+
+  default_tags {
+    tags = {
+      ManagedBy = "mycroblog/infra"
+    }
+  }
+}
+
+provider "aws" {
+  alias               = "mycroblog_com"
+  region              = local.region
+  allowed_account_ids = [aws_organizations_account.mycroblog_com.id]
+
+  assume_role {
+    role_arn = "arn:aws:iam::${aws_organizations_account.mycroblog_com.id}:role/${var.member_account_role}"
+  }
 
   default_tags {
     tags = {
