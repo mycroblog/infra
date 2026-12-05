@@ -15,7 +15,7 @@ mycroblog のインフラを OpenTofu で管理するリポジトリです。
 | `service/cloudflare` | Cloudflare (Email Routing によるメーリングリストと個人宛メールの転送、`noreply` 宛メールの破棄、Resend 用の DNS レコード、ドキュメントサイト `my-docs` の Custom Domain と www のリダイレクト、ゾーン全体の設定 (Bot Fight Mode, Always Use HTTPS, SSL モード)) |
 | `app/*` | アプリケーションごとのリソース |
 | `app/plugins.mycroblog.dev` | mycroblog/plugin の apt リポジトリ (R2 のバケット, Custom Domain と `/` の書き換え, アップロード用の R2 API トークン, 署名鍵と mycroblog/plugin の Environment `apt`) |
-| `app/themes.mycroblog.dev` | mycroblog/theme のテーマカタログ (R2 のバケット, デプロイ用の API トークンと mycroblog/theme の Environment `production`) |
+| `app/themes.mycroblog.dev` | mycroblog/theme のテーマカタログ (Custom Domain, R2 のバケット, デプロイ用の API トークンと mycroblog/theme の Environment `production`) |
 | `members.yaml` | メンバーと所属リスト。上記の各サービスに同期される |
 
 - state は GCS バケット `mycroblog-tfstate` に保存し、Cloud KMS で暗号化しています。暗号化設定 (`encryption.tf`) は全ディレクトリで同一内容にしてください (CI で検査しています)。
