@@ -60,6 +60,10 @@ module "mycroblog" {
     notification_emails = ["ops@mycroblog.dev"]
   }
 
+  # AWS の費用を Cost Explorer から 1 日 1 回取り込み、管理画面の費用に出す (タスクのロールに ce:GetCostAndUsage)。
+  # API は 1 リクエスト $0.01 で、サーバーが 1 日 4 回、月 120 回 ($1.20) までに抑える
+  billing = {}
+
   settings = {
     # app/status.mycroblog.dev の Better Stack のステータスページ
     status_page_url = "https://status.mycroblog.dev"
