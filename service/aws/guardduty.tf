@@ -38,6 +38,11 @@ resource "aws_guardduty_member" "ap_northeast_1" {
   # Organization のアカウントなので招待は不要
   invite = false
 
+  # Organization のメンバーは API が email を返さず invite も true になるため、差分 (作り直し) が出続けないよう無視する
+  lifecycle {
+    ignore_changes = [email, invite]
+  }
+
   depends_on = [aws_guardduty_organization_configuration.ap_northeast_1]
 }
 
@@ -73,6 +78,10 @@ resource "aws_guardduty_member" "us_east_1" {
   account_id  = each.value.id
   email       = each.value.email
   invite      = false
+
+  lifecycle {
+    ignore_changes = [email, invite]
+  }
 
   depends_on = [aws_guardduty_organization_configuration.us_east_1]
 }
