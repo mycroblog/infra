@@ -18,7 +18,7 @@ locals {
 }
 
 module "mycroblog" {
-  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/mycroblog-aws?ref=3a5dd8786fae3288aa9494450f7358c2be69f6cf"
+  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/mycroblog-aws?ref=3412bfbb6d53d6b491815566e412d93bc5b23491"
 
   host = local.domain
   image = {
@@ -35,9 +35,14 @@ module "mycroblog" {
     availability_zones = ["ap-southeast-1a", "ap-southeast-1b"]
   }
 
+  # CloudFront を ALB の前に置き、/media/ をエッジでキャッシュする。ALB は CloudFront からのみ受け付ける。
+  # CloudFront からの転送は月 1 TB まで無料で、ALB (オリジン) から CloudFront への転送は課金されない。
+  # 新しいアカウントで CloudFront の利用確認が要ると言われたら、サポートに問い合わせる間は kind を外して ALB に直接向ける
   ingress = {
-    certificate_arn = aws_acm_certificate_validation.this.certificate_arn
-    route53_zone_id = aws_route53_zone.this.zone_id
+    kind                       = "cloudfront"
+    certificate_arn            = aws_acm_certificate_validation.this.certificate_arn
+    cloudfront_certificate_arn = aws_acm_certificate_validation.cloudfront.certificate_arn
+    route53_zone_id            = aws_route53_zone.this.zone_id
   }
 
   # Neon は下の module "db" で作り、URL をモジュールが作る secret に書き込む
@@ -69,7 +74,7 @@ variable "console_enabled" {
   default     = false
 }
 
-# ALB の証明書。モジュールは検証済みの ARN を受け取る
+# ALB の証明書 (ap-southeast-1)。モジュールは検証済みの ARN を受け取る
 resource "aws_acm_certificate" "this" {
   domain_name       = local.domain
   validation_method = "DNS"
@@ -96,13 +101,43 @@ resource "aws_acm_certificate_validation" "this" {
   validation_record_fqdns = [for r in aws_route53_record.certificate_validation : r.fqdn]
 }
 
+# CloudFront の証明書。CloudFront は us-east-1 の証明書しか使えない。
+# ACM の DNS 検証のレコードはアカウントとドメインごとに同じため、上の検証レコードをそのまま使う
+resource "aws_acm_certificate" "cloudfront" {
+  provider = aws.us_east_1
+
+  domain_name       = local.domain
+  validation_method = "DNS"
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+resource "aws_acm_certificate_validation" "cloudfront" {
+  provider = aws.us_east_1
+
+  certificate_arn         = aws_acm_certificate.cloudfront.arn
+  validation_record_fqdns = [for r in aws_route53_record.certificate_validation : r.fqdn]
+
+  lifecycle {
+    precondition {
+      condition = alltrue([
+        for o in aws_acm_certificate.cloudfront.domain_validation_options :
+        contains([for r in aws_route53_record.certificate_validation : trimsuffix(r.fqdn, ".")], trimsuffix(o.resource_record_name, "."))
+      ])
+      error_message = "us-east-1 の証明書の検証レコードが ap-southeast-1 のものと異なります。検証レコードを別に作ること。"
+    }
+  }
+}
+
 # ---------------------------------------------------------------------------------------------------------------------------------
 # Neon: ジョブを DB から毎秒取りに行くため compute が止まらず、Free プランの枠は月の途中で尽きる。組織を Launch プランにすること。
 # パスワードが state に入る。provider は unmaintained (db-neon の README 参照)。
 # internal のモジュールは入出力の互換性が保証されないため、ref を上げるときは差分を確認すること。
 
 module "db" {
-  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/modules/internal/db-neon?ref=3a5dd8786fae3288aa9494450f7358c2be69f6cf"
+  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/modules/internal/db-neon?ref=3412bfbb6d53d6b491815566e412d93bc5b23491"
 
   org_id    = local.neon_org_id
   name      = "mycroblog-com"
