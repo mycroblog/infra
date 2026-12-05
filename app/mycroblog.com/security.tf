@@ -11,6 +11,11 @@ resource "aws_s3_account_public_access_block" "this" {
 
 # 新しく作る EBS ボリュームとスナップショットを既定で暗号化する。リージョンごとの設定
 resource "aws_ebs_encryption_by_default" "ap_northeast_1" {
+  region  = "ap-northeast-1"
+  enabled = true
+}
+
+resource "aws_ebs_encryption_by_default" "ap_southeast_1" {
   enabled = true
 }
 

@@ -15,7 +15,7 @@ mycroblog のインフラを OpenTofu で管理するリポジトリです。
 | `service/github` | GitHub Organization (リポジトリ設定, ruleset, メンバーとチーム) |
 | `service/cloudflare` | Cloudflare (Email Routing によるメーリングリストと個人宛メールの転送、`noreply` 宛メールの破棄、Resend 用の DNS レコード、ドキュメントサイト `my-docs` の Custom Domain と www のリダイレクト、ゾーン全体の設定 (Bot Fight Mode, Always Use HTTPS, SSL モード)) |
 | `app/*` | アプリケーションごとのリソース |
-| `app/mycroblog.com` | mycroblog.com (AWS の mycroblog-com アカウント。Route 53 のドメインとホストゾーン, アカウントの S3 パブリックアクセスブロックと EBS の既定の暗号化) |
+| `app/mycroblog.com` | mycroblog.com (AWS の mycroblog-com アカウントの ap-southeast-1。mycroblog-aws による ECS on Fargate と ALB, Neon の DB, SES のメール (DKIM, DMARC, バウンス通知), Route 53 のドメインとホストゾーン, アカウントの S3 パブリックアクセスブロックと EBS の既定の暗号化) |
 | `app/plugins.mycroblog.dev` | mycroblog/plugin の apt リポジトリ (R2 のバケット, Custom Domain と `/` の書き換え, アップロード用の R2 API トークン, 署名鍵と mycroblog/plugin の Environment `apt`) |
 | `app/status.mycroblog.dev` | 各サービスの死活監視とステータスページ (Better Stack の監視とステータスページ, `status.mycroblog.dev` の DNS レコード) |
 | `app/themes.mycroblog.dev` | mycroblog/theme のテーマカタログ (Custom Domain, R2 のバケット, デプロイ用の API トークンと mycroblog/theme の Environment `production`) |
