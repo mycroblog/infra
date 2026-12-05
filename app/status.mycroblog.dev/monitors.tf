@@ -3,7 +3,7 @@
 locals {
   monitors = {
     "1-docs" = {
-      name = "Documentation"
+      name = "mycroblog.dev"
       url  = "https://mycroblog.dev/"
     }
     "2-rc" = {
@@ -12,11 +12,11 @@ locals {
       url = "https://rc.mycroblog.dev/health/live"
     }
     "3-themes" = {
-      name = "Themes"
+      name = "themes.mycroblog.dev"
       url  = "https://themes.mycroblog.dev/"
     }
     "4-plugins" = {
-      name = "Plugins"
+      name = "plugins.mycroblog.dev"
       url  = "https://plugins.mycroblog.dev/"
     }
   }
