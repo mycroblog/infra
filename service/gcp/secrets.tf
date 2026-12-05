@@ -13,6 +13,9 @@ locals {
     # 漏洩したときに失効させるキーの範囲を分けるため、キーは別々に発行する。
     "neon-api-key-plan"  = google_service_account.tofu_plan.member
     "neon-api-key-apply" = google_service_account.tofu_apply.member
+    # Better Stack (Uptime) の API トークンも読み取り専用の権限がないため、同じ理由で別々に発行する。
+    "betterstack-api-token-plan"  = google_service_account.tofu_plan.member
+    "betterstack-api-token-apply" = google_service_account.tofu_apply.member
   }
 }
 
