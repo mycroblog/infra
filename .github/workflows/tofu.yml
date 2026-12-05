@@ -15,6 +15,8 @@ env:
   TF_INPUT: "false"
   GCP_PROJECT_ID: mycroblog
   TFSTATE_BUCKET: mycroblog-tfstate
+  AWS_ACCOUNT_ID: "787286314396"
+  AWS_REGION: ap-northeast-1
 
 # 外部サービスの認証情報は GitHub Secrets には置かず、GCP Secret Manager から取得する。
 # plan は PR から実行されるため、読み取り専用の SA / 認証情報のみを使う。
@@ -107,6 +109,11 @@ jobs:
         with:
           secrets: |-
             private-key:${{ env.GCP_PROJECT_ID }}/github-app-private-key-plan
+      # ロールは service/aws/ci.tf で管理している
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/tofu-plan
+          aws-region: ${{ env.AWS_REGION }}
       - id: github-app
         if: steps.github-app-key.outcome == 'success'
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -223,6 +230,11 @@ jobs:
         with:
           secrets: |-
             private-key:${{ env.GCP_PROJECT_ID }}/github-app-private-key-apply
+      # ロールは service/aws/ci.tf で管理している
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/tofu-apply
+          aws-region: ${{ env.AWS_REGION }}
       - id: github-app
         if: steps.github-app-key.outcome == 'success'
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
