@@ -9,22 +9,32 @@ resource "betteruptime_status_page" "this" {
   published = true
 }
 
+# セクションはページの上から順に並ぶ。mycroblog (mycroblog/my) のインスタンスを先に、プロジェクトのサービスを後に出す
+resource "betteruptime_status_page_section" "instances" {
+  status_page_id = betteruptime_status_page.this.id
+  name           = "Instance of mycroblog"
+  position       = 0
+}
+
 resource "betteruptime_status_page_section" "services" {
   status_page_id = betteruptime_status_page.this.id
   name           = "Services"
-  position       = 0
+  position       = 1
 }
 
 resource "betteruptime_status_page_resource" "this" {
   for_each = local.monitors
 
-  status_page_id         = betteruptime_status_page.this.id
-  status_page_section_id = betteruptime_status_page_section.services.id
-  resource_id            = betteruptime_monitor.this[each.key].id
-  resource_type          = "Monitor"
-  public_name            = each.value.name
-  position               = index(sort(keys(local.monitors)), each.key)
-  widget_type            = "history"
+  status_page_id = betteruptime_status_page.this.id
+  status_page_section_id = {
+    instances = betteruptime_status_page_section.instances.id
+    services  = betteruptime_status_page_section.services.id
+  }[each.value.section]
+  resource_id   = betteruptime_monitor.this[each.key].id
+  resource_type = "Monitor"
+  public_name   = each.value.public_name
+  position      = each.value.position
+  widget_type   = "history"
 }
 
 # Better Stack が証明書を発行するため、プロキシしない。

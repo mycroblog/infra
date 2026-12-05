@@ -1,28 +1,44 @@
-# 監視するサービス。キーはステータスページの表示順を兼ねる。
+# 監視するサービス。キーは監視のリソースのアドレスなので、変えると監視が作り直される。
+# name は監視の名前 (ドメイン)、public_name はステータスページでの表示名。section と position でページ上の位置を決める (status-page.tf)。
 # 障害の通知は Better Stack のチームのメール (既定の escalation policy) に送る。
 locals {
   monitors = {
     "0-mycroblog" = {
-      name = "mycroblog.com"
+      name        = "mycroblog.com"
+      public_name = "mycroblog.com"
+      section     = "instances"
+      position    = 0
       # DB への接続まで見る。Neon の compute はジョブの取得で止まらないため、起こすことにはならない
       url = "https://mycroblog.com/health/ready"
     }
-    "1-docs" = {
-      name = "mycroblog.dev"
-      url  = "https://mycroblog.dev/"
-    }
     "2-rc" = {
-      name = "rc.mycroblog.dev"
+      name        = "rc.mycroblog.dev"
+      public_name = "rc.mycroblog.dev"
+      section     = "instances"
+      position    = 1
       # DB に触れないため Neon を起こさない (app/rc.mycroblog.dev の uptime check と同じ)
       url = "https://rc.mycroblog.dev/health/live"
     }
-    "3-themes" = {
-      name = "themes.mycroblog.dev"
-      url  = "https://themes.mycroblog.dev/"
+    "1-docs" = {
+      name        = "mycroblog.dev"
+      public_name = "mycroblog.dev - Documentation"
+      section     = "services"
+      position    = 0
+      url         = "https://mycroblog.dev/"
     }
     "4-plugins" = {
-      name = "plugins.mycroblog.dev"
-      url  = "https://plugins.mycroblog.dev/"
+      name        = "plugins.mycroblog.dev"
+      public_name = "plugins.mycroblog.dev - Plugin directory"
+      section     = "services"
+      position    = 1
+      url         = "https://plugins.mycroblog.dev/"
+    }
+    "3-themes" = {
+      name        = "themes.mycroblog.dev"
+      public_name = "themes.mycroblog.dev - Theme gallery"
+      section     = "services"
+      position    = 2
+      url         = "https://themes.mycroblog.dev/"
     }
   }
 }
