@@ -4,6 +4,7 @@ mycroblog/theme のテーマカタログです。Worker `mycroblog-themes` は m
 
 | リソース | 中身 |
 |---|---|
+| Custom Domain `themes.mycroblog.dev` | Worker `mycroblog-themes` に紐づける |
 | R2 バケット `mycroblog-themes` | 非公開 (r2.dev も無効)。Worker がバインディングで読むスクリーンショット (`shots/`) |
 | API トークン | Workers Scripts と Workers R2 Storage の編集。アカウント単位 |
 | mycroblog/theme の Environment `production` | `main` だけが使える。Variable `CLOUDFLARE_ACCOUNT_ID` と Secret `CLOUDFLARE_API_TOKEN` |

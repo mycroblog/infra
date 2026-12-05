@@ -21,12 +21,7 @@ resource "cloudflare_account_token" "deploy" {
   }]
 }
 
-# Deploy の workflow (environment: production) の最初の実行で GitHub が作った Environment
-import {
-  to = github_repository_environment.production
-  id = "${local.repository}:${local.environment}"
-}
-
+# Deploy の workflow (environment: production) の最初の実行で GitHub が作った Environment を取り込んだもの。
 # main からのジョブだけが使えるようにし、PR のブランチからトークンを使えなくする
 resource "github_repository_environment" "production" {
   repository  = local.repository
