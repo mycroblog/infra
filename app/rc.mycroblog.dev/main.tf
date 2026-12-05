@@ -203,10 +203,13 @@ resource "google_secret_manager_secret_version" "database_url" {
   deletion_policy        = "ABANDON"
 }
 
+# サービスが使う URL。サーバーの接続プールの上限 (pool_max_conns) を付ける。既定は max(4, CPU 数) で、1 vCPU では 4。
+# 接続先は Neon の pooler なので、max_instances (3) 倍の接続を張っても Postgres の max_connections には効かない。
+# write-only のため、URL を変えたら secret_data_wo_version を上げる。新しい値は次に起動したインスタンスから使われる
 resource "google_secret_manager_secret_version" "database_url_pooled" {
   secret                 = "projects/${local.project_id}/secrets/my-database-url-pooled"
-  secret_data_wo         = module.db.connection_uri_pooler
-  secret_data_wo_version = 1
+  secret_data_wo         = "${module.db.connection_uri_pooler}${strcontains(module.db.connection_uri_pooler, "?") ? "&" : "?"}pool_max_conns=16"
+  secret_data_wo_version = 2
   deletion_policy        = "ABANDON"
 }
 
