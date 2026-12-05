@@ -2,7 +2,11 @@
 resource "aws_organizations_organization" "this" {
   feature_set = "ALL"
 
+  # Organization 全体で使うサービスの trusted access
   aws_service_access_principals = [
+    "access-analyzer.amazonaws.com",
+    "cloudtrail.amazonaws.com",
+    "guardduty.amazonaws.com",
     "iam.amazonaws.com",
     "sso.amazonaws.com",
   ]

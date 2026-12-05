@@ -11,7 +11,7 @@ mycroblog のインフラを OpenTofu で管理するリポジトリです。
 | ディレクトリ | 管理対象 |
 |---|---|
 | `service/gcp` | GCP プロジェクト (tfstate バケット, KMS, CI 用 Workload Identity, Secret Manager, Cloud Identity Group のメンバー, Cloud Billing の BigQuery エクスポート先) と、インスタンスごとのプロジェクト (`mycroblog-rc-5996`) の作成 |
-| `service/aws` | AWS Organization の管理アカウント (Organizations, メンバーアカウントと root の一元管理, IAM Identity Center のユーザー・グループ・許可セット, CI 用の GitHub OIDC ロール) |
+| `service/aws` | AWS Organization の管理アカウント (Organizations, メンバーアカウントと root の一元管理, SCP, Organization の CloudTrail, GuardDuty, IAM Access Analyzer, IAM Identity Center のユーザー・グループ・許可セット, CI 用の GitHub OIDC ロール, 予算) |
 | `service/github` | GitHub Organization (リポジトリ設定, ruleset, メンバーとチーム) |
 | `service/cloudflare` | Cloudflare (Email Routing によるメーリングリストと個人宛メールの転送、`noreply` 宛メールの破棄、Resend 用の DNS レコード、ドキュメントサイト `my-docs` の Custom Domain と www のリダイレクト、ゾーン全体の設定 (Bot Fight Mode, Always Use HTTPS, SSL モード)) |
 | `app/*` | アプリケーションごとのリソース |
