@@ -87,6 +87,9 @@ jobs:
     concurrency:
       group: tofu-plan-${{ github.ref }}-${{ matrix.dir }}
       cancel-in-progress: true
+    env:
+      # AWS のメンバーアカウントで引き受けるロール (service/aws/ci.tf)
+      TF_VAR_member_account_role: tofu-plan
     defaults:
       run:
         working-directory: ${{ matrix.dir }}
@@ -208,6 +211,9 @@ jobs:
     concurrency:
       group: tofu-apply-${{ matrix.dir }}
       cancel-in-progress: false
+    env:
+      # AWS のメンバーアカウントで引き受けるロール (service/aws/ci.tf)
+      TF_VAR_member_account_role: tofu-apply
     defaults:
       run:
         working-directory: ${{ matrix.dir }}
