@@ -117,34 +117,3 @@ resource "aws_ssoadmin_account_assignment" "this" {
   target_type        = "AWS_ACCOUNT"
   target_id          = each.value.account_id
 }
-
-# 初期設定でコンソールから作成したもの
-import {
-  to = aws_identitystore_user.member["rosylilly"]
-  id = "d-95679d7e29/a7146a88-e0b1-70da-58d1-b46f04b6bf7e"
-}
-
-import {
-  to = aws_identitystore_group.list["aws-administrator"]
-  id = "d-95679d7e29/d7748a28-6021-70c4-7cb8-0fa288982745"
-}
-
-import {
-  to = aws_identitystore_group_membership.member["aws-administrator/rosylilly"]
-  id = "d-95679d7e29/37648a48-c041-707d-f38a-5144d9e2ac96"
-}
-
-import {
-  to = aws_ssoadmin_permission_set.this["AdministratorAccess"]
-  id = "arn:aws:sso:::permissionSet/ssoins-7758b9500ed3dcac/ps-77583e9d922a81fc,arn:aws:sso:::instance/ssoins-7758b9500ed3dcac"
-}
-
-import {
-  to = aws_ssoadmin_managed_policy_attachment.this["AdministratorAccess/arn:aws:iam::aws:policy/AdministratorAccess"]
-  id = "arn:aws:iam::aws:policy/AdministratorAccess,arn:aws:sso:::permissionSet/ssoins-7758b9500ed3dcac/ps-77583e9d922a81fc,arn:aws:sso:::instance/ssoins-7758b9500ed3dcac"
-}
-
-import {
-  to = aws_ssoadmin_account_assignment.this["aws-administrator/AdministratorAccess/management"]
-  id = "d7748a28-6021-70c4-7cb8-0fa288982745,GROUP,787286314396,AWS_ACCOUNT,arn:aws:sso:::permissionSet/ssoins-7758b9500ed3dcac/ps-77583e9d922a81fc,arn:aws:sso:::instance/ssoins-7758b9500ed3dcac"
-}

@@ -1,4 +1,4 @@
-# AWS Organizations。Organization 自体は管理アカウントの root ユーザーで作成したものを import している。
+# AWS Organizations。Organization 自体は管理アカウントの root ユーザーで作成したものを import した。
 resource "aws_organizations_organization" "this" {
   feature_set = "ALL"
 
@@ -9,9 +9,4 @@ resource "aws_organizations_organization" "this" {
   enabled_policy_types = [
     "SERVICE_CONTROL_POLICY",
   ]
-}
-
-import {
-  to = aws_organizations_organization.this
-  id = "o-s8cubh79xc"
 }
