@@ -2,6 +2,11 @@
 # 障害の通知は Better Stack のチームのメール (既定の escalation policy) に送る。
 locals {
   monitors = {
+    "0-mycroblog" = {
+      name = "mycroblog.com"
+      # DB への接続まで見る。Neon の compute はジョブの取得で止まらないため、起こすことにはならない
+      url = "https://mycroblog.com/health/ready"
+    }
     "1-docs" = {
       name = "mycroblog.dev"
       url  = "https://mycroblog.dev/"

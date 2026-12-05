@@ -46,7 +46,7 @@ resource "aws_route53_record" "dmarc" {
 
 # バウンスと苦情の通知。サーバーの POST /mail/events/ses が受け、その宛先に送らなくなる (mycroblog/my の docs/operations/email.md)。
 # サーバーは SignatureVersion 2 の署名しか受け付けない。
-# HTTPS のサブスクリプションは、サーバーが mail_ses_sns_topic_arn を読んで起動してから作る (確認をサーバーが行うため)。
+# サブスクリプションの確認はサーバーが行う (SubscribeURL に GET する)。raw message delivery は署名が付かないため使わない。
 resource "aws_sns_topic" "ses_feedback" {
   name              = "my-ses-feedback"
   signature_version = 2
@@ -90,4 +90,14 @@ resource "aws_ses_identity_notification_topic" "ses_feedback" {
 # バウンスと苦情があった宛先には、アカウント全体で送らない
 resource "aws_sesv2_account_suppression_attributes" "this" {
   suppressed_reasons = ["BOUNCE", "COMPLAINT"]
+}
+
+resource "aws_sns_topic_subscription" "ses_feedback" {
+  topic_arn = aws_sns_topic.ses_feedback.arn
+  protocol  = "https"
+  endpoint  = "https://${local.domain}/mail/events/ses"
+
+  # サーバーが確認するまで待つ
+  endpoint_auto_confirms          = true
+  confirmation_timeout_in_minutes = 5
 }
