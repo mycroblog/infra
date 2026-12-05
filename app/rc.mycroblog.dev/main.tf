@@ -149,6 +149,10 @@ module "mycroblog" {
   billing = null
 
   settings = merge(local.billing_settings, local.plugin_billing_settings, {
+    # app/status.mycroblog.dev の Better Stack のステータスページ。/instance、サインイン画面、エラーページとメンテナンスページからリンクする。
+    # DB ではなく設定から読むため、DB に届かないときも表示される
+    status_page_url = "https://status.mycroblog.dev"
+
     # 調査のため、親のサンプリングのないリクエストとジョブをすべて記録する (既定は 0.01)。
     # rc は 1 分に 1 リクエスト程度なので、既定では 1 時間に 1 件も記録されないことがある。調査が終わったら外す
     traces_sample_ratio = "1"
