@@ -1,6 +1,6 @@
-# mycroblog の本体。公開モジュール mycroblog-aws を使い、ECS on Fargate を ALB の後ろで動かす。
-# モジュールは未リリースの修正を使うため main のコミットに固定し、イメージは rc と同じリリース候補を明示している。
-# リリースされたら、ref をそのタグに、image.version をそのバージョンに揃えること。
+# mycroblog の本体。公開モジュール mycroblog-aws を使い、ECS on Fargate を CloudFront と ALB の後ろで動かす。
+# ref と image.version は同じリリースに揃えること。image を変えた apply がアップグレードになり、
+# migrate.sh がマイグレーションのタスクで my upgrade を実行して、成功してからサービスが新しいイメージに移る。
 #
 # 初回は、secret だけを先に作って値を入れてから全体を apply する (mycroblog/my の docs/operations/deploy-opentofu.md)。
 # secret の値 (aws_secretsmanager_secret_version) は secret を名前で参照するため、secret を作った後の apply で入れる:
@@ -11,14 +11,14 @@
 
 locals {
   # サーバーのイメージ。変えると apply がアップグレードになる
-  version      = "0.1.0-rc.16"
-  image_digest = "sha256:79d4b4f0a47154026ed394fbcaaf4463b04ac1966580db32de210633be077933"
+  version      = "0.1.0"
+  image_digest = "sha256:7769488acffc39bd6d09eef101c7a222459b25fd4482e25def27cfeb77c73869"
 
   neon_org_id = "org-summer-tree-22909412" # rc と同じ組織
 }
 
 module "mycroblog" {
-  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/mycroblog-aws?ref=3e5b0bd131863a0c5b00606ac2583ff2170549e8"
+  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/mycroblog-aws?ref=v0.1.0&depth=1"
 
   host = local.domain
   image = {
@@ -141,7 +141,7 @@ resource "aws_acm_certificate_validation" "cloudfront" {
 # internal のモジュールは入出力の互換性が保証されないため、ref を上げるときは差分を確認すること。
 
 module "db" {
-  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/modules/internal/db-neon?ref=3e5b0bd131863a0c5b00606ac2583ff2170549e8"
+  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/modules/internal/db-neon?ref=v0.1.0&depth=1"
 
   org_id    = local.neon_org_id
   name      = "mycroblog-com"
