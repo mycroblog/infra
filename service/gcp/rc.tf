@@ -76,6 +76,25 @@ resource "google_project_service" "rc" {
   disable_on_destroy = false
 }
 
+# サービスエージェントは、そのサービスを最初に使うときまで作られない。
+# app/rc.mycroblog.dev が権限を付与したり、エージェントが要るリソースを作ったりする前に存在するよう、ここで作っておく。
+#   - monitoring: Pub/Sub の通知チャネル (service-<number>@gcp-sa-monitoring-notification) に publish の権限を付ける
+#   - workflows, eventarc, pubsub: Discord へ中継するワークフローと Eventarc のトリガー (app/rc.mycroblog.dev/discord.tf)
+resource "google_project_service_identity" "rc" {
+  provider = google-beta
+  for_each = toset([
+    "eventarc.googleapis.com",
+    "monitoring.googleapis.com",
+    "pubsub.googleapis.com",
+    "workflows.googleapis.com",
+  ])
+
+  project = google_project.rc.project_id
+  service = each.value
+
+  depends_on = [google_project_service.rc]
+}
+
 # 組織では iam.allowedPolicyMemberDomains で自組織のアカウントにしか権限を付与できない。
 # しかし app-gcp-cloud-run モジュール (mycroblog/my) は、公開のために Cloud Run サービスの roles/run.invoker を allUsers に付与する。
 # この付与ができるように、rc プロジェクトでだけ制約を解除する。
