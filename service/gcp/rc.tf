@@ -19,7 +19,8 @@ locals {
   rc_project_id = "mycroblog-rc-5996"
 
   # docs/operations/deploy-cloud-run.md (mycroblog/my) の「Enable the APIs」に、
-  # KEK 用の Cloud KMS、monitoring-gcp 用の Cloud Monitoring、billing-gcp 用の BigQuery を加えたもの。
+  # KEK 用の Cloud KMS、monitoring-gcp 用の Cloud Monitoring、billing-gcp 用の BigQuery、
+  # アラートを Discord に流す Eventarc と Workflows (app/rc.mycroblog.dev/discord.tf) を加えたもの。
   # ingress に load balancer を使わないため compute.googleapis.com は有効にしない。
   rc_services = [
     "bigquery.googleapis.com", # 料金の取り込みのクエリを rc の割り当てで実行する
@@ -27,6 +28,7 @@ locals {
     "cloudresourcemanager.googleapis.com",
     "cloudscheduler.googleapis.com",
     "cloudtasks.googleapis.com",
+    "eventarc.googleapis.com",
     "iam.googleapis.com",
     "iamcredentials.googleapis.com",
     "logging.googleapis.com",
@@ -35,6 +37,8 @@ locals {
     "run.googleapis.com",
     "secretmanager.googleapis.com",
     "storage.googleapis.com",
+    "workflowexecutions.googleapis.com",
+    "workflows.googleapis.com",
   ]
 }
 
