@@ -4,6 +4,11 @@ terraform {
       source  = "hashicorp/google"
       version = "~> 8.0"
     }
+    # google_project_service_identity (rc.tf) が beta にしかない
+    google-beta = {
+      source  = "hashicorp/google-beta"
+      version = "~> 8.0"
+    }
   }
 
   # state は自身が管理する tfstate バケットに保存している。
@@ -21,6 +26,11 @@ locals {
 }
 
 provider "google" {
+  project = local.project_id
+  region  = local.region
+}
+
+provider "google-beta" {
   project = local.project_id
   region  = local.region
 }
