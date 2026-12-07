@@ -6,18 +6,15 @@
 # Webhook を作り直すときは plan に古い url が出るため、workflow で plan / apply の出力から URL のトークンを伏せている。
 
 locals {
-  # Discord の /github が受け付けるイベント。受け付けないイベントを送ると配信が失敗する
+  # Discord の /github が受け付けるイベント。受け付けないイベントを送ると配信が失敗する。
+  # ブランチやタグの作成・削除 (create, delete)、push、PR のコメント (issue_comment, pull_request_review_comment) は
+  # 数が多く邪魔なため送らない。issue_comment は Issue と PR のコメントを分けられないため、Issue のコメントも送らない
   github_webhook_events = [
     "commit_comment",
-    "create",
-    "delete",
     "fork",
-    "issue_comment",
     "issues",
     "pull_request",
     "pull_request_review",
-    "pull_request_review_comment",
-    "push",
     "release",
     "watch",
   ]
