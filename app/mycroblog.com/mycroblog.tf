@@ -58,6 +58,8 @@ module "mycroblog" {
 
   monitoring = {
     notification_emails = ["ops@mycroblog.dev"]
+    # Discord の #mycroblog-com (discord.tf)
+    notification_topic_arns = [aws_sns_topic.discord_alerts.arn]
   }
 
   # AWS の費用を Cost Explorer から 1 日 1 回取り込み、管理画面の費用に出す (タスクのロールに ce:GetCostAndUsage)。
