@@ -66,3 +66,26 @@ resource "google_secret_manager_secret_iam_member" "member_emails" {
   role      = "roles/secretmanager.secretAccessor"
   member    = each.value
 }
+
+# service/discord で使う Discord の Bot トークン。
+# Discord の Bot トークンには読み取り専用の権限がないため、plan と apply で同じ Bot のトークンを共有する。
+resource "google_secret_manager_secret" "discord_bot_token" {
+  secret_id = "discord-bot-token"
+
+  replication {
+    auto {}
+  }
+
+  depends_on = [google_project_service.secretmanager]
+}
+
+resource "google_secret_manager_secret_iam_member" "discord_bot_token" {
+  for_each = {
+    plan  = google_service_account.tofu_plan.member
+    apply = google_service_account.tofu_apply.member
+  }
+
+  secret_id = google_secret_manager_secret.discord_bot_token.id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = each.value
+}
