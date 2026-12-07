@@ -100,6 +100,7 @@ jobs:
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: tofu-plan@${{ env.GCP_PROJECT_ID }}.iam.gserviceaccount.com
+      # discord-bot-token は読み取り専用にできないため、plan と apply で同じトークンを使う
       - id: secrets
         uses: google-github-actions/get-secretmanager-secrets@bc9c54b29fdffb8a47776820a7d26e77b379d262 # v3.0.0
         with:
@@ -107,6 +108,7 @@ jobs:
             cloudflare-api-token:${{ env.GCP_PROJECT_ID }}/cloudflare-api-token-plan
             neon-api-key:${{ env.GCP_PROJECT_ID }}/neon-api-key-plan
             betterstack-api-token:${{ env.GCP_PROJECT_ID }}/betterstack-api-token-plan
+            discord-bot-token:${{ env.GCP_PROJECT_ID }}/discord-bot-token
       - id: github-app-key
         if: vars.TOFU_GITHUB_PLAN_APP_CLIENT_ID != ''
         uses: google-github-actions/get-secretmanager-secrets@bc9c54b29fdffb8a47776820a7d26e77b379d262 # v3.0.0
@@ -155,6 +157,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ steps.secrets.outputs.cloudflare-api-token }}
           NEON_API_KEY: ${{ steps.secrets.outputs.neon-api-key }}
           BETTERUPTIME_API_TOKEN: ${{ steps.secrets.outputs.betterstack-api-token }}
+          DISCORD_TOKEN: ${{ steps.secrets.outputs.discord-bot-token }}
           GITHUB_TOKEN: ${{ steps.github-app.outputs.token }}
         run: |
           set +e
@@ -241,6 +244,7 @@ jobs:
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: tofu-apply@${{ env.GCP_PROJECT_ID }}.iam.gserviceaccount.com
+      # discord-bot-token は読み取り専用にできないため、plan と apply で同じトークンを使う
       - id: secrets
         uses: google-github-actions/get-secretmanager-secrets@bc9c54b29fdffb8a47776820a7d26e77b379d262 # v3.0.0
         with:
@@ -248,6 +252,7 @@ jobs:
             cloudflare-api-token:${{ env.GCP_PROJECT_ID }}/cloudflare-api-token-apply
             neon-api-key:${{ env.GCP_PROJECT_ID }}/neon-api-key-apply
             betterstack-api-token:${{ env.GCP_PROJECT_ID }}/betterstack-api-token-apply
+            discord-bot-token:${{ env.GCP_PROJECT_ID }}/discord-bot-token
       - id: github-app-key
         if: vars.TOFU_GITHUB_APPLY_APP_CLIENT_ID != ''
         uses: google-github-actions/get-secretmanager-secrets@bc9c54b29fdffb8a47776820a7d26e77b379d262 # v3.0.0
@@ -286,5 +291,6 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ steps.secrets.outputs.cloudflare-api-token }}
           NEON_API_KEY: ${{ steps.secrets.outputs.neon-api-key }}
           BETTERUPTIME_API_TOKEN: ${{ steps.secrets.outputs.betterstack-api-token }}
+          DISCORD_TOKEN: ${{ steps.secrets.outputs.discord-bot-token }}
           GITHUB_TOKEN: ${{ steps.github-app.outputs.token }}
         run: tofu apply -auto-approve -no-color -concise
