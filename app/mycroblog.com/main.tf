@@ -11,6 +11,16 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.0"
     }
+    # discord.tf の Lambda の zip を作る
+    archive = {
+      source  = "hashicorp/archive"
+      version = "~> 2.0"
+    }
+    # discord.tf の Webhook。v0.x のため service/discord と同じく完全一致で固定する
+    discord = {
+      source  = "kirchdev/discord"
+      version = "0.11.0"
+    }
     # db-neon が完全一致で固定している
     neon = {
       source  = "kislerdm/neon"
@@ -43,6 +53,9 @@ provider "aws" {
 
 # API キーは環境変数 NEON_API_KEY で渡す
 provider "neon" {}
+
+# Bot トークンは環境変数 DISCORD_TOKEN で渡す (Secret Manager の discord-bot-token)
+provider "discord" {}
 
 # Route 53 Domains と、リージョンごとの設定 (EBS) 用
 provider "aws" {
