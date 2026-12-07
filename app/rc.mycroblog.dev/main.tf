@@ -27,6 +27,11 @@ terraform {
       source  = "cloudflare/cloudflare"
       version = "~> 5.0"
     }
+    # discord.tf の Webhook。v0.x のため service/discord と同じく完全一致で固定する
+    discord = {
+      source  = "kirchdev/discord"
+      version = "0.11.0"
+    }
     # db-neon が完全一致で固定している
     neon = {
       source  = "kislerdm/neon"
@@ -65,6 +70,9 @@ provider "cloudflare" {}
 
 # API キーは環境変数 NEON_API_KEY で渡す
 provider "neon" {}
+
+# Bot トークンは環境変数 DISCORD_TOKEN で渡す (Secret Manager の discord-bot-token)
+provider "discord" {}
 
 variable "console_enabled" {
   description = "console ジョブを作る。使う間だけ -var console_enabled=true で apply する"
@@ -132,6 +140,8 @@ module "mycroblog" {
   # そのぶん DB の障害は外からは見えない。MyNotReady と HTTP のアラートは、何かがサーバーを呼んだときに気づく
   monitoring = {
     notification_emails = ["ops@mycroblog.dev"]
+    # Discord の #rc-mycroblog-dev (discord.tf)
+    notification_channels = [google_monitoring_notification_channel.discord.id]
     # Free プランの 1 GB から余裕を引いた値
     database_size_limit_bytes = 800 * 1000 * 1000
   }
