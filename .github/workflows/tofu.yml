@@ -163,6 +163,8 @@ jobs:
           set +e
           tofu plan -lock=false -no-color -concise -detailed-exitcode > plan.txt 2>&1
           code=$?
+          # Discord の Webhook URL はトークンを含む。ログと PR のコメントは公開されるため伏せる (service/discord/github.tf)
+          sed -i -E 's#(discord(app)?\.com/api/(v[0-9]+/)?webhooks/[0-9]+/)[A-Za-z0-9_-]+#\1***#g' plan.txt
           cat plan.txt
           echo "exitcode=$code" >> "$GITHUB_OUTPUT"
           [ "$code" -ne 1 ]
@@ -293,4 +295,8 @@ jobs:
           BETTERUPTIME_API_TOKEN: ${{ steps.secrets.outputs.betterstack-api-token }}
           DISCORD_TOKEN: ${{ steps.secrets.outputs.discord-bot-token }}
           GITHUB_TOKEN: ${{ steps.github-app.outputs.token }}
-        run: tofu apply -auto-approve -no-color -concise
+        # Discord の Webhook URL はトークンを含む。ログは公開されるため伏せる (service/discord/github.tf)
+        run: |
+          set -o pipefail
+          tofu apply -auto-approve -no-color -concise 2>&1 \
+            | sed -u -E 's#(discord(app)?\.com/api/(v[0-9]+/)?webhooks/[0-9]+/)[A-Za-z0-9_-]+#\1***#g'
