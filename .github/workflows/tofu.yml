@@ -100,6 +100,7 @@ jobs:
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: tofu-plan@${{ env.GCP_PROJECT_ID }}.iam.gserviceaccount.com
+      # discord-bot-token は読み取り専用にできないため、plan と apply で同じトークンを使う
       - id: secrets
         uses: google-github-actions/get-secretmanager-secrets@bc9c54b29fdffb8a47776820a7d26e77b379d262 # v3.0.0
         with:
@@ -107,7 +108,6 @@ jobs:
             cloudflare-api-token:${{ env.GCP_PROJECT_ID }}/cloudflare-api-token-plan
             neon-api-key:${{ env.GCP_PROJECT_ID }}/neon-api-key-plan
             betterstack-api-token:${{ env.GCP_PROJECT_ID }}/betterstack-api-token-plan
-            # Discord の Bot トークンは読み取り専用にできないため plan と apply で共有している
             discord-bot-token:${{ env.GCP_PROJECT_ID }}/discord-bot-token
       - id: github-app-key
         if: vars.TOFU_GITHUB_PLAN_APP_CLIENT_ID != ''
@@ -244,6 +244,7 @@ jobs:
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: tofu-apply@${{ env.GCP_PROJECT_ID }}.iam.gserviceaccount.com
+      # discord-bot-token は読み取り専用にできないため、plan と apply で同じトークンを使う
       - id: secrets
         uses: google-github-actions/get-secretmanager-secrets@bc9c54b29fdffb8a47776820a7d26e77b379d262 # v3.0.0
         with:
@@ -251,7 +252,6 @@ jobs:
             cloudflare-api-token:${{ env.GCP_PROJECT_ID }}/cloudflare-api-token-apply
             neon-api-key:${{ env.GCP_PROJECT_ID }}/neon-api-key-apply
             betterstack-api-token:${{ env.GCP_PROJECT_ID }}/betterstack-api-token-apply
-            # Discord の Bot トークンは読み取り専用にできないため plan と apply で共有している
             discord-bot-token:${{ env.GCP_PROJECT_ID }}/discord-bot-token
       - id: github-app-key
         if: vars.TOFU_GITHUB_APPLY_APP_CLIENT_ID != ''
