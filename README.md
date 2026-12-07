@@ -14,6 +14,7 @@ mycroblog のインフラを OpenTofu で管理するリポジトリです。
 | `service/aws` | AWS Organization の管理アカウント (Organizations, メンバーアカウントと root の一元管理, SCP, Organization の CloudTrail, GuardDuty, IAM Access Analyzer, IAM Identity Center のユーザー・グループ・許可セット, CI 用の GitHub OIDC ロールとメンバーアカウントで引き受けるロール, 予算) |
 | `service/github` | GitHub Organization (リポジトリ設定, ruleset, メンバーとチーム) |
 | `service/cloudflare` | Cloudflare (Email Routing によるメーリングリストと個人宛メールの転送、`noreply` 宛メールの破棄、Resend 用の DNS レコード、ドキュメントサイト `my-docs` の Custom Domain と www のリダイレクト、ゾーン全体の設定 (Bot Fight Mode, Always Use HTTPS, SSL モード)) |
+| `service/discord` | Discord サーバー (GitHub のリポジトリごとの通知チャンネル, サーバーごとのアラートチャンネル)。Bot はサーバーに手動で招待し、トークンを Secret Manager の `discord-bot-token` に登録している |
 | `app/*` | アプリケーションごとのリソース |
 | `app/mycroblog.com` | mycroblog.com (AWS の mycroblog-com アカウントの ap-southeast-1。mycroblog-aws による ECS on Fargate と ALB, Neon の DB, SES のメール (DKIM, DMARC, バウンス通知), Route 53 のドメインとホストゾーン, アカウントの S3 パブリックアクセスブロックと EBS の既定の暗号化) |
 | `app/plugins.mycroblog.dev` | mycroblog/plugin の apt リポジトリ (R2 のバケット, Custom Domain と `/` の書き換え, アップロード用の R2 API トークン, 署名鍵と mycroblog/plugin の Environment `apt`) |
