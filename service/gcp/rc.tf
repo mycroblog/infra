@@ -95,6 +95,20 @@ resource "google_project_service_identity" "rc" {
   depends_on = [google_project_service.rc]
 }
 
+# google_project_service_identity はエージェントを作るだけで、ロールを付けないサービスがある。
+# Eventarc はこれがないとトリガーの Pub/Sub のサブスクリプションを作れない (serviceusage.services.use がない)。
+resource "google_project_iam_member" "rc_service_agents" {
+  for_each = {
+    "eventarc.googleapis.com"  = "roles/eventarc.serviceAgent"
+    "pubsub.googleapis.com"    = "roles/pubsub.serviceAgent"
+    "workflows.googleapis.com" = "roles/workflows.serviceAgent"
+  }
+
+  project = google_project.rc.project_id
+  role    = each.value
+  member  = google_project_service_identity.rc[each.key].member
+}
+
 # 組織では iam.allowedPolicyMemberDomains で自組織のアカウントにしか権限を付与できない。
 # しかし app-gcp-cloud-run モジュール (mycroblog/my) は、公開のために Cloud Run サービスの roles/run.invoker を allUsers に付与する。
 # この付与ができるように、rc プロジェクトでだけ制約を解除する。
