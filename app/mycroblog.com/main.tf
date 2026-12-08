@@ -11,6 +11,11 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.0"
     }
+    # billing.tf の Cloudflare の料金取り込み用のトークン
+    cloudflare = {
+      source  = "cloudflare/cloudflare"
+      version = "~> 5.0"
+    }
     # discord.tf の Lambda の zip を作る
     archive = {
       source  = "hashicorp/archive"
@@ -50,6 +55,9 @@ provider "aws" {
     }
   }
 }
+
+# API トークンは環境変数 CLOUDFLARE_API_TOKEN で渡す
+provider "cloudflare" {}
 
 # API キーは環境変数 NEON_API_KEY で渡す
 provider "neon" {}

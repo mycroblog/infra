@@ -62,11 +62,13 @@ module "mycroblog" {
     notification_topic_arns = [aws_sns_topic.discord_alerts.arn]
   }
 
-  # AWS の費用を Cost Explorer から 1 日 1 回取り込み、管理画面の費用に出す (タスクのロールに ce:GetCostAndUsage)。
-  # API は 1 リクエスト $0.01 で、サーバーが 1 日 4 回、月 120 回 ($1.20) までに抑える
-  billing = {}
+  # AWS と Cloudflare の費用を 1 日 1 回取り込み、管理画面の費用に出す (billing.tf)。
+  # billing section は billing_sources = aws に固定するため使わず、settings で両方を指定し、AWS の権限は billing.tf で付ける
+  secrets = ["billing_cloudflare_api_token"]
 
   settings = {
+    billing_sources               = "aws,cloudflare"
+    billing_cloudflare_account_id = local.cloudflare_account_id
     # app/status.mycroblog.dev の Better Stack のステータスページ
     status_page_url = "https://status.mycroblog.dev"
     # SES のバウンスと苦情の通知を受ける SNS のトピック (mail.tf)
