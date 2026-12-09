@@ -28,9 +28,3 @@ resource "google_essential_contacts_contact" "organization_admins" {
 
   depends_on = [google_project_service.essentialcontacts]
 }
-
-# 手動で作成済み (2026-12-09)。apply 後に消す
-import {
-  to = google_essential_contacts_contact.organization_admins
-  id = "organizations/293072108464/contacts/0"
-}
