@@ -1,9 +1,4 @@
 # mycroblog/plugin
-import {
-  to = github_repository.plugin
-  id = "plugin"
-}
-
 resource "github_repository" "plugin" {
   name       = "plugin"
   visibility = "public"
@@ -39,19 +34,9 @@ resource "github_repository" "plugin" {
   }
 }
 
-import {
-  to = github_repository_vulnerability_alerts.plugin
-  id = "plugin"
-}
-
 resource "github_repository_vulnerability_alerts" "plugin" {
   repository = github_repository.plugin.name
   enabled    = true
-}
-
-import {
-  to = github_repository_dependabot_security_updates.plugin
-  id = "plugin"
 }
 
 resource "github_repository_dependabot_security_updates" "plugin" {

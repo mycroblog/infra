@@ -1,9 +1,4 @@
 # mycroblog/sponsors
-import {
-  to = github_repository.sponsors
-  id = "sponsors"
-}
-
 resource "github_repository" "sponsors" {
   name       = "sponsors"
   visibility = "private"
@@ -32,19 +27,9 @@ resource "github_repository" "sponsors" {
   }
 }
 
-import {
-  to = github_repository_vulnerability_alerts.sponsors
-  id = "sponsors"
-}
-
 resource "github_repository_vulnerability_alerts" "sponsors" {
   repository = github_repository.sponsors.name
   enabled    = false
-}
-
-import {
-  to = github_repository_dependabot_security_updates.sponsors
-  id = "sponsors"
 }
 
 resource "github_repository_dependabot_security_updates" "sponsors" {

@@ -1,9 +1,4 @@
 # mycroblog/schemycro
-import {
-  to = github_repository.schemycro
-  id = "schemycro"
-}
-
 resource "github_repository" "schemycro" {
   name        = "schemycro"
   description = "Declarative schema management for SQLite and PostgreSQL in Go"
@@ -41,19 +36,9 @@ resource "github_repository" "schemycro" {
   }
 }
 
-import {
-  to = github_repository_vulnerability_alerts.schemycro
-  id = "schemycro"
-}
-
 resource "github_repository_vulnerability_alerts" "schemycro" {
   repository = github_repository.schemycro.name
   enabled    = true
-}
-
-import {
-  to = github_repository_dependabot_security_updates.schemycro
-  id = "schemycro"
 }
 
 resource "github_repository_dependabot_security_updates" "schemycro" {

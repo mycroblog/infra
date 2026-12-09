@@ -1,9 +1,4 @@
 # mycroblog/theme
-import {
-  to = github_repository.theme
-  id = "theme"
-}
-
 resource "github_repository" "theme" {
   name       = "theme"
   visibility = "public"
@@ -39,19 +34,9 @@ resource "github_repository" "theme" {
   }
 }
 
-import {
-  to = github_repository_vulnerability_alerts.theme
-  id = "theme"
-}
-
 resource "github_repository_vulnerability_alerts" "theme" {
   repository = github_repository.theme.name
   enabled    = true
-}
-
-import {
-  to = github_repository_dependabot_security_updates.theme
-  id = "theme"
 }
 
 resource "github_repository_dependabot_security_updates" "theme" {

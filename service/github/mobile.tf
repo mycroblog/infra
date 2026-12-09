@@ -1,9 +1,4 @@
 # mycroblog/mobile
-import {
-  to = github_repository.mobile
-  id = "mobile"
-}
-
 resource "github_repository" "mobile" {
   name       = "mobile"
   visibility = "public"
@@ -39,19 +34,9 @@ resource "github_repository" "mobile" {
   }
 }
 
-import {
-  to = github_repository_vulnerability_alerts.mobile
-  id = "mobile"
-}
-
 resource "github_repository_vulnerability_alerts" "mobile" {
   repository = github_repository.mobile.name
   enabled    = true
-}
-
-import {
-  to = github_repository_dependabot_security_updates.mobile
-  id = "mobile"
 }
 
 resource "github_repository_dependabot_security_updates" "mobile" {
