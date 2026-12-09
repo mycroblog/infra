@@ -1,9 +1,9 @@
 # mycroblog/plugin
 resource "github_repository" "plugin" {
   name         = "plugin"
-  description  = "Official plugins of the mycroblog server: media processing with ImageMagick, libvips and FFmpeg, and billing from Neon, Google Cloud and Cloudflare"
+  description  = "Official plugins of the mycroblog server"
   homepage_url = "https://plugins.mycroblog.dev"
-  topics       = ["mycroblog", "plugins", "golang", "protobuf", "imagemagick", "libvips", "ffmpeg", "apt-repository"]
+  topics       = ["mycroblog", "plugins", "golang", "protobuf", "apt-repository"]
   visibility   = "public"
 
   has_issues      = true
