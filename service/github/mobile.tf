@@ -1,7 +1,10 @@
 # mycroblog/mobile
 resource "github_repository" "mobile" {
-  name       = "mobile"
-  visibility = "public"
+  name         = "mobile"
+  description  = "Native iOS and Android clients for mycroblog, a microblog for the fediverse"
+  homepage_url = "https://mycroblog.dev"
+  topics       = ["mycroblog", "ios", "android", "swift", "kotlin", "fediverse", "activitypub"]
+  visibility   = "public"
 
   has_issues      = true
   has_projects    = false

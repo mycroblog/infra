@@ -1,7 +1,10 @@
 # mycroblog/theme
 resource "github_repository" "theme" {
-  name       = "theme"
-  visibility = "public"
+  name         = "theme"
+  description  = "Themes for mycroblog servers, and the site that previews them"
+  homepage_url = "https://themes.mycroblog.dev"
+  topics       = ["mycroblog", "themes", "design-tokens", "accessibility", "wcag"]
+  visibility   = "public"
 
   has_issues      = true
   has_projects    = false

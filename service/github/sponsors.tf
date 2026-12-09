@@ -1,7 +1,10 @@
 # mycroblog/sponsors
 resource "github_repository" "sponsors" {
-  name       = "sponsors"
-  visibility = "private"
+  name         = "sponsors"
+  description  = "Where GitHub Sponsors of mycroblog get their rc.mycroblog.dev invite and submit their logo"
+  homepage_url = "https://sponsors.mycroblog.dev"
+  topics       = ["github-sponsors", "cloudflare-workers"]
+  visibility   = "private"
 
   has_issues      = true
   has_projects    = false

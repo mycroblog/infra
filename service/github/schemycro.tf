@@ -1,9 +1,10 @@
 # mycroblog/schemycro
 resource "github_repository" "schemycro" {
-  name        = "schemycro"
-  description = "Declarative schema management for SQLite and PostgreSQL in Go"
-  topics      = ["database-schema", "postgresql", "sqlite"]
-  visibility  = "public"
+  name         = "schemycro"
+  description  = "Declarative schema management for SQLite and PostgreSQL in Go"
+  homepage_url = "https://pkg.go.dev/github.com/mycroblog/schemycro"
+  topics       = ["golang", "database-schema", "schema-migration", "declarative", "postgresql", "sqlite"]
+  visibility   = "public"
 
   has_issues      = true
   has_projects    = false
