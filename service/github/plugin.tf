@@ -1,12 +1,10 @@
 # mycroblog/plugin
-import {
-  to = github_repository.plugin
-  id = "plugin"
-}
-
 resource "github_repository" "plugin" {
-  name       = "plugin"
-  visibility = "public"
+  name         = "plugin"
+  description  = "Official plugins of the mycroblog server"
+  homepage_url = "https://plugins.mycroblog.dev"
+  topics       = ["mycroblog", "plugins", "golang", "protobuf", "apt-repository"]
+  visibility   = "public"
 
   has_issues      = true
   has_projects    = false
@@ -39,19 +37,9 @@ resource "github_repository" "plugin" {
   }
 }
 
-import {
-  to = github_repository_vulnerability_alerts.plugin
-  id = "plugin"
-}
-
 resource "github_repository_vulnerability_alerts" "plugin" {
   repository = github_repository.plugin.name
   enabled    = true
-}
-
-import {
-  to = github_repository_dependabot_security_updates.plugin
-  id = "plugin"
 }
 
 resource "github_repository_dependabot_security_updates" "plugin" {

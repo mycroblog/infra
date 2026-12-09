@@ -1,12 +1,9 @@
 # mycroblog/.github
-import {
-  to = github_repository.dot_github
-  id = ".github"
-}
-
 resource "github_repository" "dot_github" {
-  name        = ".github"
-  description = "Default community health files of the mycroblog organization"
+  name         = ".github"
+  description  = "Default community health files of the mycroblog organization"
+  homepage_url = "https://mycroblog.dev"
+  topics       = ["mycroblog"]
 
   visibility = "public"
 
@@ -41,19 +38,9 @@ resource "github_repository" "dot_github" {
   }
 }
 
-import {
-  to = github_repository_vulnerability_alerts.dot_github
-  id = ".github"
-}
-
 resource "github_repository_vulnerability_alerts" "dot_github" {
   repository = github_repository.dot_github.name
   enabled    = true
-}
-
-import {
-  to = github_repository_dependabot_security_updates.dot_github
-  id = ".github"
 }
 
 resource "github_repository_dependabot_security_updates" "dot_github" {

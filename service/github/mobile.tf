@@ -1,12 +1,10 @@
 # mycroblog/mobile
-import {
-  to = github_repository.mobile
-  id = "mobile"
-}
-
 resource "github_repository" "mobile" {
-  name       = "mobile"
-  visibility = "public"
+  name         = "mobile"
+  description  = "Native iOS and Android clients for mycroblog, a microblog for the fediverse"
+  homepage_url = "https://mycroblog.dev"
+  topics       = ["mycroblog", "ios", "android", "swift", "kotlin", "fediverse", "activitypub"]
+  visibility   = "public"
 
   has_issues      = true
   has_projects    = false
@@ -39,19 +37,9 @@ resource "github_repository" "mobile" {
   }
 }
 
-import {
-  to = github_repository_vulnerability_alerts.mobile
-  id = "mobile"
-}
-
 resource "github_repository_vulnerability_alerts" "mobile" {
   repository = github_repository.mobile.name
   enabled    = true
-}
-
-import {
-  to = github_repository_dependabot_security_updates.mobile
-  id = "mobile"
 }
 
 resource "github_repository_dependabot_security_updates" "mobile" {

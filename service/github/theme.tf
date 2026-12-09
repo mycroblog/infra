@@ -1,12 +1,10 @@
 # mycroblog/theme
-import {
-  to = github_repository.theme
-  id = "theme"
-}
-
 resource "github_repository" "theme" {
-  name       = "theme"
-  visibility = "public"
+  name         = "theme"
+  description  = "Themes for mycroblog servers, and the site that previews them"
+  homepage_url = "https://themes.mycroblog.dev"
+  topics       = ["mycroblog", "themes", "design-tokens", "accessibility", "wcag"]
+  visibility   = "public"
 
   has_issues      = true
   has_projects    = false
@@ -39,19 +37,9 @@ resource "github_repository" "theme" {
   }
 }
 
-import {
-  to = github_repository_vulnerability_alerts.theme
-  id = "theme"
-}
-
 resource "github_repository_vulnerability_alerts" "theme" {
   repository = github_repository.theme.name
   enabled    = true
-}
-
-import {
-  to = github_repository_dependabot_security_updates.theme
-  id = "theme"
 }
 
 resource "github_repository_dependabot_security_updates" "theme" {

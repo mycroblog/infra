@@ -1,6 +1,9 @@
 resource "github_repository" "infra" {
-  name       = "infra"
-  visibility = "public"
+  name         = "infra"
+  description  = "Infrastructure of mycroblog, managed with OpenTofu"
+  homepage_url = "https://mycroblog.dev"
+  topics       = ["mycroblog", "opentofu", "infrastructure-as-code", "github-actions"]
+  visibility   = "public"
 
   # 外部から Issue を作成させないため無効にしている
   has_issues      = false

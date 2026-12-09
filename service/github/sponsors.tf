@@ -1,12 +1,10 @@
 # mycroblog/sponsors
-import {
-  to = github_repository.sponsors
-  id = "sponsors"
-}
-
 resource "github_repository" "sponsors" {
-  name       = "sponsors"
-  visibility = "private"
+  name         = "sponsors"
+  description  = "Sign-in and sponsor list for the GitHub Sponsors of mycroblog"
+  homepage_url = "https://sponsors.mycroblog.dev"
+  topics       = ["github-sponsors", "cloudflare-workers"]
+  visibility   = "private"
 
   has_issues      = true
   has_projects    = false
@@ -32,19 +30,9 @@ resource "github_repository" "sponsors" {
   }
 }
 
-import {
-  to = github_repository_vulnerability_alerts.sponsors
-  id = "sponsors"
-}
-
 resource "github_repository_vulnerability_alerts" "sponsors" {
   repository = github_repository.sponsors.name
   enabled    = false
-}
-
-import {
-  to = github_repository_dependabot_security_updates.sponsors
-  id = "sponsors"
 }
 
 resource "github_repository_dependabot_security_updates" "sponsors" {
