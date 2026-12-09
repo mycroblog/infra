@@ -1,6 +1,6 @@
 ---
 name: upgrade-mycroblog
-description: rc.mycroblog.dev と mycroblog.com の mycroblog (mycroblog/my) を新しいリリースに上げる。イメージとモジュールの ref を揃えて更新し、PR を作って CI と plan を確かめ、問題がなければマージして apply を見届けるまで自動で行う。「v0.2.1 に更新」「mycroblog を最新にして」などで使う。
+description: rc.mycroblog.dev と mycroblog.com の mycroblog (mycroblog/my) を新しいリリースに上げる。イメージとモジュールの ref を揃えて更新し、PR を作って CI と plan を確かめ、問題がなければマージするまで自動で行う (apply は production の承認待ちになるので待たない)。「v0.2.1 に更新」「mycroblog を最新にして」などで使う。
 argument-hint: "[version (例: v0.2.1)。省略すると最新のリリース]"
 ---
 
@@ -10,7 +10,7 @@ rc.mycroblog.dev (`app/rc.mycroblog.dev/main.tf`) と mycroblog.com (`app/mycrob
 mycroblog/my のリリースに上げる。**ユーザーへの確認なしに PR の作成・マージまで進めてよい** (ユーザーが許可済み)。
 ただし下の「止まる条件」に当たったら、マージせずに理由を報告して判断を仰ぐ。
 
-main へのマージで `.github/workflows/tofu.yml` の apply が走り、本番が更新される。マージは取り消せない操作なので、
+main へのマージで `.github/workflows/tofu.yml` の apply が走る (production の承認後に本番が更新される)。マージは取り消せない操作なので、
 止まる条件は省略せず全部確かめること。
 
 ## 1. リリースを調べる
@@ -67,22 +67,19 @@ migrate.sh を呼ぶ terraform_data/null_resource など) と、リリースの�
   特にデータベース (Neon のプロジェクト・ブランチ・ロール)、secret、KMS/KEK、バケット、DNS の destroy・replace は必ず止まる
 - その他、リリースノートやモジュール差分に判断の要る記述がある
 
-## 6. マージして apply を見届ける
+## 6. マージする
 
 止まる条件に当たらなければ `gh pr merge <番号> --merge` でマージする (このリポジトリは merge commit で取り込んでいる)。
 ブランチはマージ時に自動で消える。
 
-マージ後、main の push で走る OpenTofu ワークフローの apply を待つ:
+main の push で OpenTofu ワークフローの apply が走るが、apply は production environment の承認待ちになり、
+ユーザーが承認するまで進まない。**apply の完了は待たない** (`gh run watch` しない)。
+マージコミットを `headSha` に持つ run を探して、その URL を報告に含める:
 
 ```sh
-gh run list -R mycroblog/infra --workflow tofu.yml --branch main --event push -L 1 --json databaseId,headSha
-gh run watch <run id> --exit-status
+gh run list -R mycroblog/infra --workflow tofu.yml --branch main --event push -L 1 --json databaseId,headSha,url
 ```
-
-`headSha` がマージコミットであることを確かめてから watch する。apply が失敗したら、ログ (`gh run view <run id> --log-failed`) から
-原因を調べて報告する。apply を再実行したり、手で直す変更を main に入れたりはせず、ユーザーの判断を待つ
-(mycroblog はマイグレーションが失敗すると前のリビジョンのまま止まる)。
 
 ## 7. 報告
 
-最後に、上げたバージョン、PR、apply の結果、リリースの主な変更 (運用者向け) を短くまとめる。
+最後に、上げたバージョン、PR、承認待ちの apply の run の URL、リリースの主な変更 (運用者向け) を短くまとめる。
