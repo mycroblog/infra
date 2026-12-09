@@ -14,35 +14,16 @@ updates:
     commit-message:
       prefix: ci
 
+  # HashiCorp の CI 侵害 (HCSEC-2026-64, 2026-12-05 検知) を受けて、OpenTofu/Terraform の
+  # provider 更新を止めている。署名鍵が持ち出された可能性があり、新しいリリースは署名が
+  # 有効でも信用できないため。ignore はセキュリティ更新にも効く。
+  # 調査と鍵の入れ替えが終わったら、以前の設定 (git 履歴を参照) に戻す。
+  # https://piyolog.hatenadiary.jp/entry/2026/12/09/022737
   - package-ecosystem: opentofu
     directories:
       - /service/*
-    schedule:
-      interval: weekly
-    cooldown:
-      default-days: 7
-    groups:
-      providers:
-        patterns: ["*"]
-    commit-message:
-      prefix: deps
-
-  # mycroblog/my のモジュールを使うディレクトリ。provider はモジュールが許す範囲に留める
-  - package-ecosystem: opentofu
-    directories:
       - /app/*
     schedule:
       interval: weekly
-    cooldown:
-      default-days: 7
-    groups:
-      providers:
-        patterns: ["*"]
     ignore:
-      # モジュールが >= 8.0, < 9.0 に固定している
-      - dependency-name: hashicorp/google
-        versions: [">= 9.0"]
-      # db-neon が完全一致で固定している
-      - dependency-name: kislerdm/neon
-    commit-message:
-      prefix: deps
+      - dependency-name: "*"
