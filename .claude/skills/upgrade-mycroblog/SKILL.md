@@ -43,7 +43,8 @@ main へのマージで `.github/workflows/tofu.yml` の apply が走る (produc
 - コミット (英語、Conventional Commits): `feat: upgrade rc.mycroblog.dev and mycroblog.com to vX.Y.Z`。
   本文に、モジュールの差分の要約とアップグレード手順・スキーマ変更の有無を書く。
 - PR のタイトルはコミットと同じ。本文は日本語で、過去の例 (`gh pr view 102`) に倣い「概要 / 変更内容 / アップグレード」を書く。
-  アップグレードの節には Breaking changes・Data upgrade steps・手作業・スキーマ変更の有無と、`tofu init -upgrade` が要ることを書く。
+  アップグレードの節には Breaking changes・Data upgrade steps・手作業・スキーマ変更の有無と、`tofu init` が要ることを書く
+  (`-upgrade` は provider の lock まで更新するので付けない)。
 - push して `gh pr create`。
 
 ## 4. CI と plan を確かめる
