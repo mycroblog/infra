@@ -11,14 +11,14 @@
 
 locals {
   # サーバーのイメージ。変えると apply がアップグレードになる
-  version      = "0.3.0"
-  image_digest = "sha256:c8f242fe1d9cff83810b3a0cbf36e478a6763400016f24a257163186d876ea8f"
+  version      = "0.3.2"
+  image_digest = "sha256:1c07975cd85cba2b5e05b5543d394801aa210ca94def5f44098d64cd5d23fbf6"
 
   neon_org_id = "org-summer-tree-22909412" # rc と同じ組織
 }
 
 module "mycroblog" {
-  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/mycroblog-aws?ref=v0.3.0&depth=1"
+  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/mycroblog-aws?ref=v0.3.2&depth=1"
 
   host = local.domain
   image = {
@@ -145,7 +145,7 @@ resource "aws_acm_certificate_validation" "cloudfront" {
 # internal のモジュールは入出力の互換性が保証されないため、ref を上げるときは差分を確認すること。
 
 module "db" {
-  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/modules/internal/db-neon?ref=v0.3.0&depth=1"
+  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/modules/internal/db-neon?ref=v0.3.2&depth=1"
 
   org_id    = local.neon_org_id
   name      = "mycroblog-com"
