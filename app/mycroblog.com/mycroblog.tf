@@ -64,7 +64,11 @@ module "mycroblog" {
 
   # AWS と Cloudflare の費用を 1 日 1 回取り込み、管理画面の費用に出す (billing.tf)。
   # billing section は billing_sources = aws に固定するため使わず、settings で両方を指定し、AWS の権限は billing.tf で付ける
-  secrets = ["billing_cloudflare_api_token"]
+  secrets = [
+    "billing_cloudflare_api_token",
+    # Turnstile のシークレットキー (captcha.tf)
+    "captcha_secret_key",
+  ]
 
   settings = {
     billing_sources               = "aws,cloudflare"
@@ -73,6 +77,9 @@ module "mycroblog" {
     status_page_url = "https://status.mycroblog.dev"
     # SES のバウンスと苦情の通知を受ける SNS のトピック (mail.tf)
     mail_ses_sns_topic_arn = aws_sns_topic.ses_feedback.arn
+    # サインイン、サインアップ、パスワードリセットの申請のフォームを Cloudflare Turnstile で守る (captcha.tf)
+    captcha          = "turnstile"
+    captcha_site_key = cloudflare_turnstile_widget.this.sitekey
   }
 }
 
