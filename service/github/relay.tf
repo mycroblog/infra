@@ -5,8 +5,11 @@ import {
 }
 
 resource "github_repository" "relay" {
-  name       = "relay"
-  visibility = "public"
+  name         = "relay"
+  description  = "ActivityPub relay that passes public posts between fediverse servers, from one machine with SQLite to many processes with PostgreSQL"
+  homepage_url = "https://relay.mycroblog.com"
+  topics       = ["mycroblog", "activitypub", "activitypub-relay", "fediverse", "golang", "selfhosted"]
+  visibility   = "public"
 
   has_issues      = true
   has_projects    = false
@@ -27,15 +30,14 @@ resource "github_repository" "relay" {
 
   security_and_analysis {
     secret_scanning {
-      status = "disabled"
-    }
-    secret_scanning_push_protection {
-      status = "disabled"
+      status = "enabled"
     }
   }
 
   lifecycle {
     prevent_destroy = true
+    # push protection は OpenTofu では管理しない。書かないだけでは plan に差分が出続けるため無視する
+    ignore_changes = [security_and_analysis[0].secret_scanning_push_protection]
   }
 }
 
@@ -46,7 +48,7 @@ import {
 
 resource "github_repository_vulnerability_alerts" "relay" {
   repository = github_repository.relay.name
-  enabled    = false
+  enabled    = true
 }
 
 import {
