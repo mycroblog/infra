@@ -1,9 +1,4 @@
 # mycroblog/relay
-import {
-  to = github_repository.relay
-  id = "relay"
-}
-
 resource "github_repository" "relay" {
   name         = "relay"
   description  = "ActivityPub relay that passes public posts between fediverse servers, from one machine with SQLite to many processes with PostgreSQL"
@@ -41,19 +36,9 @@ resource "github_repository" "relay" {
   }
 }
 
-import {
-  to = github_repository_vulnerability_alerts.relay
-  id = "relay"
-}
-
 resource "github_repository_vulnerability_alerts" "relay" {
   repository = github_repository.relay.name
   enabled    = true
-}
-
-import {
-  to = github_repository_dependabot_security_updates.relay
-  id = "relay"
 }
 
 resource "github_repository_dependabot_security_updates" "relay" {
