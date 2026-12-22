@@ -33,3 +33,7 @@ mycroblog/mobile の Beta ワークフローは、OIDC で SA `app-distribution`
 1. App Distribution の画面で Android と iOS のアプリをそれぞれ選び、「開始」が表示されたら押します。
 2. 「テスターとグループ」でグループを追加します。エイリアスは、ワークフローが指定している `internal` にします。
 3. グループにテスターを追加します。
+
+## 証明書と鍵の原本
+
+署名用の証明書と keystore、APNs と App Store Connect のキーの原本は、`mycroblog` プロジェクトの Secret Manager (`mobile-*`) に置きます。一覧と登録の手順は `service/gcp/mobile-secrets.tf` にあります。
