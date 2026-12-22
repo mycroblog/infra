@@ -1,5 +1,5 @@
-# mycroblog/mobile の署名と配布に使う証明書と鍵の原本。
-# GitHub の Secret は登録した後に読み出せず、.p8 は発行時に一度しかダウンロードできないため、ここに保管する。
+# mycroblog/mobile の署名と配布に使う証明書と鍵。原本の保管と、Beta ワークフローからの読み出しに使う。
+# GitHub の Secret は登録した後に読み出せず、.p8 は発行時に一度しかダウンロードできないため、ここに置く。
 #
 # mycroblog-mobile-7316 は請求先がなく Secret Manager を使えないため、mycroblog に置く。
 # 値は state に残さないよう OpenTofu では管理せず、手動で登録する。
@@ -8,30 +8,40 @@
 #     read -rs v && printf %s "$v" | gcloud secrets versions add <secret_id> --project=mycroblog --data-file=-; unset v
 # 取り出し (ファイルは --out-file を使う。標準出力ではバイナリが壊れることがある):
 #   gcloud secrets versions access latest --secret=<secret_id> --project=mycroblog --out-file=<path>
-#
-# プロビジョニングプロファイルは Apple Developer から何度でも取得できるため、置かない。
 
 locals {
-  mobile_secrets = toset([
+  # Secret と、それを読む mycroblog/mobile の Environment。null のものは CI から読まない
+  mobile_secrets = {
     # Apple Distribution の証明書と秘密鍵 (P12)
-    "mobile-ios-distribution-p12",
-    "mobile-ios-distribution-password",
+    "mobile-ios-distribution-p12"      = "beta-ios"
+    "mobile-ios-distribution-password" = "beta-ios"
 
-    # APNs の認証キー (.p8)
-    "mobile-apns-key",
-    "mobile-apns-key-id",
+    # プロビジョニングプロファイル。Firebase App Distribution には Ad Hoc、TestFlight には App Store のものを使う
+    "mobile-ios-adhoc-app-profile"             = "beta-ios"
+    "mobile-ios-adhoc-share-profile"           = "beta-ios"
+    "mobile-ios-adhoc-notification-profile"    = "beta-ios"
+    "mobile-ios-appstore-app-profile"          = "beta-ios"
+    "mobile-ios-appstore-share-profile"        = "beta-ios"
+    "mobile-ios-appstore-notification-profile" = "beta-ios"
 
     # App Store Connect の API キー (.p8)
-    "mobile-asc-key",
-    "mobile-asc-key-id",
-    "mobile-asc-issuer-id",
+    "mobile-asc-key"       = "beta-ios"
+    "mobile-asc-key-id"    = "beta-ios"
+    "mobile-asc-issuer-id" = "beta-ios"
+
+    # APNs の認証キー (.p8)。中継サーバーが使う
+    "mobile-apns-key"    = null
+    "mobile-apns-key-id" = null
 
     # Android のアップロード用 keystore
-    "mobile-android-keystore",
-    "mobile-android-key-alias",
-    "mobile-android-store-password",
-    "mobile-android-key-password",
-  ])
+    "mobile-android-keystore"       = "beta-android"
+    "mobile-android-key-alias"      = "beta-android"
+    "mobile-android-store-password" = "beta-android"
+    "mobile-android-key-password"   = "beta-android"
+  }
+
+  # app/mobile/distribution.tf の Workload Identity のプール。sub の形式もそちらを参照
+  mobile_github_subject_prefix = "principal://iam.googleapis.com/projects/${google_project.mobile.number}/locations/global/workloadIdentityPools/github/subject/repo:mycroblog@346242925/mobile@1473348515"
 }
 
 resource "google_secret_manager_secret" "mobile" {
@@ -51,7 +61,7 @@ resource "google_secret_manager_secret" "mobile" {
   depends_on = [google_project_service.secretmanager]
 }
 
-# 読み出しは組織の管理者に許可する。ほかに読めるのは mycroblog の owner (CI の apply 用 SA を含む) だけで、
+# 組織の管理者と、下の Environment のほかに読めるのは、mycroblog の owner (CI の apply 用 SA を含む) だけ。
 # PR から動く plan 用 SA は値を読めない
 resource "google_secret_manager_secret_iam_member" "mobile" {
   for_each = local.mobile_secrets
@@ -59,4 +69,14 @@ resource "google_secret_manager_secret_iam_member" "mobile" {
   secret_id = google_secret_manager_secret.mobile[each.key].id
   role      = "roles/secretmanager.secretAccessor"
   member    = "group:gcp-organization-admins@mycroblog.dev"
+}
+
+# Beta ワークフローのジョブが、自分の Environment の分だけを読めるようにする。
+# OIDC の ID に直接付けるため、SA の借用も鍵も要らない
+resource "google_secret_manager_secret_iam_member" "mobile_beta" {
+  for_each = { for id, env in local.mobile_secrets : id => env if env != null }
+
+  secret_id = google_secret_manager_secret.mobile[each.key].id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "${local.mobile_github_subject_prefix}:environment:${each.value}"
 }
