@@ -1,0 +1,69 @@
+# mycroblog/mobile (dev.mycroblog.app) の Firebase 用のプロジェクト。中身は app/mobile で管理する。
+#
+# Firebase で使うのは無料の Cloud Messaging だけなので、請求先アカウントは紐付けない (Spark プラン)。
+# 作成に必要な CI の SA の権限は rc.tf のものと同じ。
+
+locals {
+  mobile_project_id = "mycroblog-mobile-7316"
+
+  mobile_services = [
+    "cloudresourcemanager.googleapis.com",
+    "fcm.googleapis.com",
+    "fcmregistrations.googleapis.com", # 端末の登録トークンの発行
+    "firebase.googleapis.com",
+    "firebaseinstallations.googleapis.com", # 端末の登録トークンの発行
+    "iam.googleapis.com",
+    "serviceusage.googleapis.com",
+  ]
+}
+
+# app/mobile の Firebase Management API の呼び出しは、CI の SA がある mycroblog の割り当てで行われる (rc_management と同じ)
+resource "google_project_service" "mobile_management" {
+  service            = "firebase.googleapis.com"
+  disable_on_destroy = false
+}
+
+resource "google_project" "mobile" {
+  project_id = local.mobile_project_id
+  name       = "mycroblog-mobile"
+  org_id     = local.organization_id
+
+  # 配布済みのアプリに Sender ID (プロジェクト番号) が埋め込まれるため、削除できなくしておく
+  deletion_policy = "PREVENT"
+}
+
+resource "google_project_service" "mobile" {
+  for_each = toset(local.mobile_services)
+
+  project            = google_project.mobile.project_id
+  service            = each.value
+  disable_on_destroy = false
+}
+
+# app/mobile も CI の plan / apply 用 SA で実行するため、mycroblog と同じロールを付与する
+resource "google_project_iam_member" "mobile_tofu_plan" {
+  for_each = toset(local.tofu_plan_roles)
+
+  project = google_project.mobile.project_id
+  role    = each.value
+  member  = google_service_account.tofu_plan.member
+}
+
+resource "google_project_iam_member" "mobile_tofu_apply" {
+  for_each = toset(local.tofu_apply_roles)
+
+  project = google_project.mobile.project_id
+  role    = each.value
+  member  = google_service_account.tofu_apply.member
+}
+
+# 人による運用 (Firebase コンソールの閲覧、鍵の発行、障害対応) は組織の管理者が行う
+resource "google_project_iam_member" "mobile_operators" {
+  project = google_project.mobile.project_id
+  role    = "roles/owner"
+  member  = "group:gcp-organization-admins@mycroblog.dev"
+}
+
+output "mobile_project_id" {
+  value = google_project.mobile.project_id
+}
