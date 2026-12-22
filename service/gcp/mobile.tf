@@ -1,6 +1,6 @@
 # mycroblog/mobile (dev.mycroblog.app) の Firebase 用のプロジェクト。中身は app/mobile で管理する。
 #
-# Firebase で使うのは無料の Cloud Messaging だけなので、請求先アカウントは紐付けない (Spark プラン)。
+# Firebase で使うのは無料の Cloud Messaging と App Distribution だけなので、請求先アカウントは紐付けない (Spark プラン)。
 # 作成に必要な CI の SA の権限は rc.tf のものと同じ。
 
 locals {
@@ -11,9 +11,12 @@ locals {
     "fcm.googleapis.com",
     "fcmregistrations.googleapis.com", # 端末の登録トークンの発行
     "firebase.googleapis.com",
-    "firebaseinstallations.googleapis.com", # 端末の登録トークンの発行
+    "firebaseappdistribution.googleapis.com", # ベータ版の配布
+    "firebaseinstallations.googleapis.com",   # 端末の登録トークンの発行
     "iam.googleapis.com",
+    "iamcredentials.googleapis.com", # mycroblog/mobile の CI による SA の借用
     "serviceusage.googleapis.com",
+    "sts.googleapis.com", # mycroblog/mobile の CI の OIDC トークンの交換
   ]
 }
 

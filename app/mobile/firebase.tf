@@ -19,6 +19,7 @@ resource "google_firebase_apple_app" "this" {
 
   display_name = "mycroblog"
   bundle_id    = local.bundle_id
+  app_store_id = "6850161020"
 
   deletion_policy = "PREVENT"
 

@@ -17,7 +17,7 @@ mycroblog のインフラを OpenTofu で管理するリポジトリです。
 | `service/discord` | Discord サーバー (GitHub のリポジトリごとの通知チャンネルとリポジトリの Webhook, サーバーごとのアラートチャンネル)。Bot はサーバーに手動で招待し、トークンを Secret Manager の `discord-bot-token` に登録している |
 | `app/*` | アプリケーションごとのリソース |
 | `app/mycroblog.com` | mycroblog.com (AWS の mycroblog-com アカウントの ap-southeast-1。mycroblog-aws による ECS on Fargate と ALB, Neon の DB, SES のメール (DKIM, DMARC, バウンス通知), Route 53 のドメインとホストゾーン, AWS と Cloudflare の料金取り込み (Cost Explorer の権限と Billing Read の API トークン), アカウントの S3 パブリックアクセスブロックと EBS の既定の暗号化) |
-| `app/mobile` | mycroblog/mobile の Firebase (Android / iOS アプリの登録, 通知の中継サーバーが FCM に送信するための SA) |
+| `app/mobile` | mycroblog/mobile の Firebase (Android / iOS アプリの登録, 通知の中継サーバーが FCM に送信するための SA, CI が App Distribution に配布するための Workload Identity と SA) |
 | `app/plugins.mycroblog.dev` | mycroblog/plugin の apt リポジトリ (R2 のバケット, Custom Domain と `/` の書き換え, アップロード用の R2 API トークン, 署名鍵と mycroblog/plugin の Environment `apt`) |
 | `app/status.mycroblog.dev` | 各サービスの死活監視とステータスページ (Better Stack の監視とステータスページ, `status.mycroblog.dev` の DNS レコード) |
 | `app/themes.mycroblog.dev` | mycroblog/theme のテーマカタログ (Custom Domain, R2 のバケット, デプロイ用の API トークンと mycroblog/theme の Environment `production`) |
