@@ -1,6 +1,6 @@
 # mycroblog/mobile (iOS / Android アプリ) の Firebase。
 # 通知で FCM を使うのは Android だけで、iOS は中継サーバーが APNs に直接送る
-# (mycroblog/mobile の docs/adr/0005-push-relay.md)。iOS アプリは登録だけしてあり、まだ使っていない。
+# (mycroblog/mobile の docs/adr/0005-push-relay.md)。iOS アプリの登録はベータ版の配布 (distribution.tf) に使う。
 
 terraform {
   required_providers {
@@ -12,6 +12,10 @@ terraform {
     google-beta = {
       source  = "hashicorp/google-beta"
       version = "~> 8.0"
+    }
+    github = {
+      source  = "integrations/github"
+      version = "~> 6.0"
     }
   }
 
@@ -33,4 +37,9 @@ provider "google" {
 
 provider "google-beta" {
   project = local.project_id
+}
+
+# 認証は環境変数 GITHUB_TOKEN (CI では GitHub App のトークン) で渡す
+provider "github" {
+  owner = "mycroblog"
 }

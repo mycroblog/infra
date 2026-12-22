@@ -1,6 +1,6 @@
 # app/mobile
 
-[mycroblog/mobile](https://github.com/mycroblog/mobile) の Firebase (Android の通知に使う FCM と、Android / iOS アプリの登録) を管理します。
+[mycroblog/mobile](https://github.com/mycroblog/mobile) の Firebase (Android の通知に使う FCM と、ベータ版の配布に使う App Distribution) を管理します。
 プロジェクト `mycroblog-mobile-7316` 自体は `service/gcp/mobile.tf` で作成しています。先に `service/gcp` を apply してください。
 
 ## Android アプリの設定
@@ -23,3 +23,13 @@ gcloud iam service-accounts keys create "$key" --project=mycroblog-mobile-7316 \
 (cd ../../../mobile/relay && bunx wrangler secret put FCM_SERVICE_ACCOUNT < "$key")
 rm "$key"
 ```
+
+## ベータ版の配布
+
+mycroblog/mobile の Beta ワークフローは、OIDC で SA `app-distribution` を借用して Firebase App Distribution に配布します (`distribution.tf`)。鍵は要りません。
+
+テスターは [Firebase コンソール](https://console.firebase.google.com/project/mycroblog-mobile-7316/appdistribution) で管理します。このリポジトリは公開なので、テスターのメールアドレスをコードや PR に書かないでください。最初に以下を行います。
+
+1. App Distribution の画面で Android と iOS のアプリをそれぞれ選び、「開始」が表示されたら押します。
+2. 「テスターとグループ」でグループを追加します。エイリアスは、ワークフローが指定している `internal` にします。
+3. グループにテスターを追加します。
