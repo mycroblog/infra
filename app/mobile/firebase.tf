@@ -20,6 +20,7 @@ resource "google_firebase_apple_app" "this" {
   display_name = "mycroblog"
   bundle_id    = local.bundle_id
   app_store_id = "6850161020"
+  team_id      = "WWCT3WSFQR" # mycroblog/mobile の app/ios/project.yml の DEVELOPMENT_TEAM
 
   deletion_policy = "PREVENT"
 
