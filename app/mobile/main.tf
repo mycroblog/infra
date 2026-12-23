@@ -13,6 +13,10 @@ terraform {
       source  = "hashicorp/google-beta"
       version = "~> 8.0"
     }
+    cloudflare = {
+      source  = "cloudflare/cloudflare"
+      version = "~> 5.0"
+    }
     github = {
       source  = "integrations/github"
       version = "~> 6.0"
@@ -38,6 +42,9 @@ provider "google" {
 provider "google-beta" {
   project = local.project_id
 }
+
+# API トークンは環境変数 CLOUDFLARE_API_TOKEN で渡す
+provider "cloudflare" {}
 
 # 認証は環境変数 GITHUB_TOKEN (CI では GitHub App のトークン) で渡す
 provider "github" {
