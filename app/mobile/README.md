@@ -14,7 +14,7 @@ tofu output -raw firebase_local_xml > ../../../mobile/app/and/app/src/main/res/v
 ## 中継サーバーの鍵
 
 中継サーバー (`mobile-relay`) は、SA `push-relay` の JSON の鍵を Worker の秘密 `FCM_SERVICE_ACCOUNT` から読みます。
-組織ポリシー `iam.managed.disableServiceAccountKeyCreation` で鍵の発行を禁止しているため、発行するにはこのプロジェクトを例外にする必要があります。
+組織ポリシー `iam.managed.disableServiceAccountKeyCreation` で鍵の発行を禁止していますが、このプロジェクトは `service/gcp/mobile.tf` で例外にしています。
 
 ```sh
 key=$(mktemp)
