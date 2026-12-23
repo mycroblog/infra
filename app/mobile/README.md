@@ -13,16 +13,23 @@ tofu output -raw firebase_local_xml > ../../../mobile/app/and/app/src/main/res/v
 
 ## 中継サーバーの鍵
 
-中継サーバー (`mobile-relay`) は、SA `push-relay` の JSON の鍵を Worker の秘密 `FCM_SERVICE_ACCOUNT` から読みます。
+中継サーバー (`mobile-relay`) は、mycroblog/mobile の Relay ワークフローがデプロイします。
+ワークフローは、FCM と APNs の鍵を `mycroblog` プロジェクトの Secret Manager から読み、Worker の秘密として登録します。
+
+FCM の鍵は SA `push-relay` の JSON の鍵で、`mobile-fcm-service-account` に登録します。
 組織ポリシー `iam.managed.disableServiceAccountKeyCreation` で鍵の発行を禁止していますが、このプロジェクトは `service/gcp/mobile.tf` で例外にしています。
 
 ```sh
 key=$(mktemp)
 gcloud iam service-accounts keys create "$key" --project=mycroblog-mobile-7316 \
-  --iam-account=push-relay@mycroblog-mobile-7316.iam.gserviceaccount.com
-(cd ../../../mobile/relay && bunx wrangler secret put FCM_SERVICE_ACCOUNT < "$key")
+  --iam-account=push-relay@mycroblog-mobile-7316.iam.gserviceaccount.com &&
+  gcloud secrets versions add mobile-fcm-service-account --project=mycroblog --data-file="$key"
 rm "$key"
 ```
+
+APNs の鍵は `mobile-apns-key` (.p8) と `mobile-apns-key-id` に登録します。production で `dev.mycroblog.app` に送れる鍵が必要です。
+
+鍵を変えたら、Relay ワークフローを実行して Worker に反映します。
 
 ## ベータ版の配布
 
@@ -36,4 +43,4 @@ mycroblog/mobile の Beta ワークフローは、OIDC で SA `app-distribution`
 
 ## 証明書と鍵
 
-署名用の証明書、プロビジョニングプロファイル、keystore、APNs と App Store Connect のキーは、`mycroblog` プロジェクトの Secret Manager (`mobile-*`) に置きます。mycroblog/mobile の Environment `beta-ios` と `beta-android` のジョブは、それぞれ自分の分だけを読めます。一覧と登録の手順は `service/gcp/mobile-secrets.tf` にあります。
+署名用の証明書、プロビジョニングプロファイル、keystore、APNs と App Store Connect のキー、FCM の鍵は、`mycroblog` プロジェクトの Secret Manager (`mobile-*`) に置きます。mycroblog/mobile の Environment `beta-ios`、`beta-android`、`relay` のジョブは、それぞれ自分の分だけを読めます。一覧と登録の手順は `service/gcp/mobile-secrets.tf` にあります。
