@@ -41,11 +41,10 @@ locals {
   ])
 }
 
-# Android アプリが読む設定。mycroblog/mobile の app/and/app/src/main/res/values/firebase_local.xml に置く。
-# アプリに入れて配る値なので秘密ではないが、API キーを公開の CI のログに出さないよう sensitive にする。
-output "firebase_local_xml" {
-  sensitive = true
-  value     = <<-XML
+locals {
+  # Android アプリが読む設定。mycroblog/mobile の app/and/app/src/main/res/values/firebase_local.xml に置く。
+  # アプリに入れて配る値なので秘密ではないが、API キーを公開の CI のログに出さないよう sensitive にする。
+  firebase_local_xml = sensitive(<<-XML
     <?xml version="1.0" encoding="utf-8"?>
     <resources>
         <string name="google_app_id" translatable="false">${local.google_services_client.client_info.mobilesdk_app_id}</string>
@@ -54,4 +53,10 @@ output "firebase_local_xml" {
         <string name="gcm_defaultSenderId" translatable="false">${local.google_services.project_info.project_number}</string>
     </resources>
   XML
+  )
+}
+
+output "firebase_local_xml" {
+  sensitive = true
+  value     = local.firebase_local_xml
 }

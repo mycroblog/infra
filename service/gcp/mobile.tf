@@ -43,6 +43,22 @@ resource "google_project_service" "mobile" {
   disable_on_destroy = false
 }
 
+# 組織では iam.managed.disableServiceAccountKeyCreation で SA の鍵の発行を禁止している。
+# しかし通知の中継サーバー (Cloudflare Workers) は、FCM に送信するために SA push-relay の鍵を使う (app/mobile/relay.tf)。
+# この鍵を発行できるように、mobile プロジェクトでだけ制約を解除する。
+resource "google_org_policy_policy" "mobile_service_account_key_creation" {
+  name   = "projects/${google_project.mobile.project_id}/policies/iam.managed.disableServiceAccountKeyCreation"
+  parent = "projects/${google_project.mobile.project_id}"
+
+  spec {
+    rules {
+      enforce = "FALSE"
+    }
+  }
+
+  depends_on = [google_project_service.rc_management]
+}
+
 # app/mobile も CI の plan / apply 用 SA で実行するため、mycroblog と同じロールを付与する
 resource "google_project_iam_member" "mobile_tofu_plan" {
   for_each = toset(local.tofu_plan_roles)
