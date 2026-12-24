@@ -15,6 +15,11 @@ resource "cloudflare_d1_database" "testers" {
   name                  = "mobile-testers"
   primary_location_hint = "apac"
 
+  # 既定と同じ値。書かないと、変更がなくても plan に毎回差分が出る
+  read_replication = {
+    mode = "disabled"
+  }
+
   # 判断を待っている申し込みは、消すと取り戻せない
   lifecycle {
     prevent_destroy = true
