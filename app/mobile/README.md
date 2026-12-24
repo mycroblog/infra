@@ -61,9 +61,11 @@ mycroblog/mobile の Beta ワークフローは、OIDC で SA `app-distribution`
 
 3. App Store Connect で、App Manager の権限のチームキーをこのページ専用に作り、`mobile-testers-asc-key` (.p8) と `mobile-testers-asc-key-id` に登録します。
 
+サイトと管理ページは、mycroblog/mobile の Site ワークフローがデプロイします (`site.tf`)。鍵を変えたら、このワークフローを実行して Worker に反映します。
+
 Zero Trust のチームは、apply より先に Cloudflare のダッシュボードで作っておきます。
 Cloudflare の API トークンには、D1 と Access: Apps and Policies の権限が必要です (`cloudflare-api-token-apply` は Edit、`cloudflare-api-token-plan` は Read)。
 
 ## 証明書と鍵
 
-署名用の証明書、プロビジョニングプロファイル、keystore、APNs と App Store Connect のキー、FCM の鍵、テスターを招待する鍵は、`mycroblog` プロジェクトの Secret Manager (`mobile-*`) に置きます。mycroblog/mobile の Environment `beta-ios`、`beta-android`、`relay` のジョブは、それぞれ自分の分だけを読めます。一覧と登録の手順は `service/gcp/mobile-secrets.tf` にあります。
+署名用の証明書、プロビジョニングプロファイル、keystore、APNs と App Store Connect のキー、FCM の鍵、テスターを招待する鍵は、`mycroblog` プロジェクトの Secret Manager (`mobile-*`) に置きます。mycroblog/mobile の Environment `beta-ios`、`beta-android`、`relay`、`site` のジョブは、それぞれ自分の分だけを読めます。一覧と登録の手順は `service/gcp/mobile-secrets.tf` にあります。
