@@ -41,6 +41,29 @@ mycroblog/mobile の Beta ワークフローは、OIDC で SA `app-distribution`
 2. 「テスターとグループ」でグループを追加します。エイリアスは、ワークフローが指定している `internal` にします。
 3. グループにテスターを追加します。
 
+### 外部のテスター
+
+[mobile.mycroblog.dev/beta](https://mobile.mycroblog.dev/beta) で申し込んだ人は、管理ページ `testers.mycroblog.dev` で承認すると、TestFlight か Firebase のグループに自動で入ります。
+申し込みを入れる D1 のデータベース、管理ページの Cloudflare Access、招待用の SA を `testers.tf` で管理します。管理ページを開けるのは、`members.yaml` で `github_role: admin` の人だけです。
+
+次のものは、provider にリソースがないか、値を state に残さないため、手動で用意します。
+
+1. Firebase コンソールの「テスターとグループ」で、エイリアスが `external` のグループを追加します。
+2. SA `tester-invitations` の鍵を発行して登録します。
+
+   ```sh
+   key=$(mktemp)
+   gcloud iam service-accounts keys create "$key" --project=mycroblog-mobile-7316 \
+     --iam-account=tester-invitations@mycroblog-mobile-7316.iam.gserviceaccount.com &&
+     gcloud secrets versions add mobile-testers-firebase-service-account --project=mycroblog --data-file="$key"
+   rm "$key"
+   ```
+
+3. App Store Connect で、App Manager の権限のチームキーをこのページ専用に作り、`mobile-testers-asc-key` (.p8) と `mobile-testers-asc-key-id` に登録します。
+
+Zero Trust のチームは、apply より先に Cloudflare のダッシュボードで作っておきます。
+Cloudflare の API トークンには、D1 と Access: Apps and Policies の権限が必要です (`cloudflare-api-token-apply` は Edit、`cloudflare-api-token-plan` は Read)。
+
 ## 証明書と鍵
 
-署名用の証明書、プロビジョニングプロファイル、keystore、APNs と App Store Connect のキー、FCM の鍵は、`mycroblog` プロジェクトの Secret Manager (`mobile-*`) に置きます。mycroblog/mobile の Environment `beta-ios`、`beta-android`、`relay` のジョブは、それぞれ自分の分だけを読めます。一覧と登録の手順は `service/gcp/mobile-secrets.tf` にあります。
+署名用の証明書、プロビジョニングプロファイル、keystore、APNs と App Store Connect のキー、FCM の鍵、テスターを招待する鍵は、`mycroblog` プロジェクトの Secret Manager (`mobile-*`) に置きます。mycroblog/mobile の Environment `beta-ios`、`beta-android`、`relay` のジョブは、それぞれ自分の分だけを読めます。一覧と登録の手順は `service/gcp/mobile-secrets.tf` にあります。
