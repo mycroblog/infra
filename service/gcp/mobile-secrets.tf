@@ -1,4 +1,4 @@
-# mycroblog/mobile の署名と配布、通知の中継サーバーに使う証明書と鍵、テスターを招待する鍵。原本の保管と、Beta、Relay、Site のワークフローからの読み出しに使う。
+# mycroblog/mobile の署名と配布、通知の中継サーバーに使う証明書と鍵、テスターを招待する鍵、審査の連絡先。原本の保管と、Beta、Relay、Site のワークフローからの読み出しに使う。
 # GitHub の Secret は登録した後に読み出せず、.p8 は発行時に一度しかダウンロードできないため、ここに置く。
 #
 # mycroblog-mobile-7316 は請求先がなく Secret Manager を使えないため、mycroblog に置く。
@@ -28,6 +28,12 @@ locals {
     "mobile-asc-key"       = "beta-ios"
     "mobile-asc-key-id"    = "beta-ios"
     "mobile-asc-issuer-id" = "beta-ios"
+
+    # Apple の審査担当者に渡す連絡先と、審査用アカウント ios-reviewer@mycroblog.dev のパスワード
+    "mobile-ios-review-first-name" = "beta-ios"
+    "mobile-ios-review-last-name"  = "beta-ios"
+    "mobile-ios-review-phone"      = "beta-ios"
+    "mobile-ios-review-password"   = "beta-ios"
 
     # 中継サーバーが使う鍵。APNs の認証キー (.p8) と、FCM に送信する SA push-relay の JSON の鍵 (app/mobile/README.md)
     "mobile-apns-key"            = "relay"
