@@ -1,6 +1,6 @@
 # ベータ版のテストの申し込み (mycroblog/mobile の docs/adr/0014-beta-testers.md)。
 # サイトのフォームが申し込みを D1 に書き、管理ページ (testers/。Cloudflare Workers の mobile-testers) で承認した人だけを
-# TestFlight か Firebase App Distribution に招待する。どちらの Worker も mycroblog/mobile から wrangler でデプロイする。
+# TestFlight か Firebase App Distribution に招待する。どちらの Worker も mycroblog/mobile の Site ワークフローがデプロイする (site.tf)。
 # データベースの表は mycroblog/mobile のマイグレーションが作る
 
 locals {

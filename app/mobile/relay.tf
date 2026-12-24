@@ -34,6 +34,21 @@ locals {
   relay_zone_permissions    = toset(["Workers Routes Write", "Zone Read"])
 }
 
+locals {
+  worker_deploy_policies = [
+    {
+      effect            = "allow"
+      permission_groups = [for p in local.relay_account_permissions : { id = one(data.cloudflare_account_api_token_permission_groups_list.relay[p].result).id }]
+      resources         = jsonencode({ "com.cloudflare.api.account.${local.cloudflare_account_id}" = "*" })
+    },
+    {
+      effect            = "allow"
+      permission_groups = [for p in local.relay_zone_permissions : { id = one(data.cloudflare_account_api_token_permission_groups_list.relay[p].result).id }]
+      resources         = jsonencode({ "com.cloudflare.api.account.zone.${local.cloudflare_zone_id}" = "*" })
+    },
+  ]
+}
+
 data "cloudflare_account_api_token_permission_groups_list" "relay" {
   for_each = setunion(local.relay_account_permissions, local.relay_zone_permissions)
 
@@ -47,18 +62,7 @@ resource "cloudflare_account_token" "relay" {
   account_id = local.cloudflare_account_id
   name       = "mycroblog/mobile relay deploy"
 
-  policies = [
-    {
-      effect            = "allow"
-      permission_groups = [for p in local.relay_account_permissions : { id = one(data.cloudflare_account_api_token_permission_groups_list.relay[p].result).id }]
-      resources         = jsonencode({ "com.cloudflare.api.account.${local.cloudflare_account_id}" = "*" })
-    },
-    {
-      effect            = "allow"
-      permission_groups = [for p in local.relay_zone_permissions : { id = one(data.cloudflare_account_api_token_permission_groups_list.relay[p].result).id }]
-      resources         = jsonencode({ "com.cloudflare.api.account.zone.${local.cloudflare_zone_id}" = "*" })
-    },
-  ]
+  policies = local.worker_deploy_policies
 }
 
 resource "github_actions_environment_secret" "relay_cloudflare_api_token" {
