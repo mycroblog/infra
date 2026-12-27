@@ -1,6 +1,6 @@
 # GitHub のリポジトリごとの通知チャンネル
 locals {
-  github_repositories = ["my", "infra", "theme", "plugin", "schemycro", "mobile", "relay"]
+  github_repositories = ["my", "infra", "theme", "plugin", "schemycro", "mobile", "relay", "auth-action", "script-action"]
 }
 
 resource "discord_category_channel" "github" {
