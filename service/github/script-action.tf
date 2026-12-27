@@ -1,10 +1,5 @@
 # mycroblog/script-action
 # vulnerability alerts、secret scanning、main の ruleset は OpenTofu では管理せず、gh で設定している
-import {
-  to = github_repository.script_action
-  id = "script-action"
-}
-
 resource "github_repository" "script_action" {
   name        = "script-action"
   description = "GitHub Action that runs JavaScript with a client of a mycroblog server's API"
@@ -33,11 +28,6 @@ resource "github_repository" "script_action" {
     # secret scanning と push protection は OpenTofu では管理しない (gh で設定する)
     ignore_changes = [security_and_analysis]
   }
-}
-
-import {
-  to = github_repository_dependabot_security_updates.script_action
-  id = "script-action"
 }
 
 resource "github_repository_dependabot_security_updates" "script_action" {
