@@ -50,7 +50,7 @@ jobs:
         with:
           server: https://${{ matrix.host }}
           client-id: ${{ matrix.client-id }}
-      - uses: mycroblog/script-action@4a59a002be86753e751b7617f294bda780eed807 # v0.4.7
+      - uses: mycroblog/script-action@44c6a869d768f00a88e3569a8d36463d49dddd23 # v0.5.0
         env:
           VERSION_FILE: ${{ matrix.version-file }}
         with:
