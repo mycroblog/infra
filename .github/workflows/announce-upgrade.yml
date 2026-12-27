@@ -29,10 +29,10 @@ jobs:
         include:
           - host: rc.mycroblog.dev
             # お知らせ用アプリのクライアント ID (秘密ではない)。登録の手順は README.md
-            client-id: ""
+            client-id: BbfJBXsCEYo_FHwWTITF8w
             version-file: app/rc.mycroblog.dev/main.tf
           - host: mycroblog.com
-            client-id: ""
+            client-id: r2MQjIQ_a1pTb5EWdaSiFQ
             version-file: app/mycroblog.com/mycroblog.tf
     # 同じお知らせを二重に公開しないようにする
     concurrency:
