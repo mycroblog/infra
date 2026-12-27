@@ -1,10 +1,5 @@
 # mycroblog/auth-action
 # vulnerability alerts、secret scanning、main の ruleset は OpenTofu では管理せず、gh で設定している
-import {
-  to = github_repository.auth_action
-  id = "auth-action"
-}
-
 resource "github_repository" "auth_action" {
   name        = "auth-action"
   description = "GitHub Action that gets a short-lived access token of a mycroblog server, without a stored secret"
@@ -33,11 +28,6 @@ resource "github_repository" "auth_action" {
     # secret scanning と push protection は OpenTofu では管理しない (gh で設定する)
     ignore_changes = [security_and_analysis]
   }
-}
-
-import {
-  to = github_repository_dependabot_security_updates.auth_action
-  id = "auth-action"
 }
 
 resource "github_repository_dependabot_security_updates" "auth_action" {
