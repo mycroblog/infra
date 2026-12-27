@@ -1,4 +1,5 @@
 # mycroblog/auth-action
+# vulnerability alerts、secret scanning、main の ruleset は OpenTofu では管理せず、gh で設定している
 import {
   to = github_repository.auth_action
   id = "auth-action"
@@ -27,27 +28,11 @@ resource "github_repository" "auth_action" {
   squash_merge_commit_title   = "COMMIT_OR_PR_TITLE"
   squash_merge_commit_message = "COMMIT_MESSAGES"
 
-  security_and_analysis {
-    secret_scanning {
-      status = "enabled"
-    }
-  }
-
   lifecycle {
     prevent_destroy = true
-    # push protection は OpenTofu では管理しない。書かないだけでは plan に差分が出続けるため無視する
-    ignore_changes = [security_and_analysis[0].secret_scanning_push_protection]
+    # secret scanning と push protection は OpenTofu では管理しない (gh で設定する)
+    ignore_changes = [security_and_analysis]
   }
-}
-
-import {
-  to = github_repository_vulnerability_alerts.auth_action
-  id = "auth-action"
-}
-
-resource "github_repository_vulnerability_alerts" "auth_action" {
-  repository = github_repository.auth_action.name
-  enabled    = true
 }
 
 import {
@@ -58,6 +43,4 @@ import {
 resource "github_repository_dependabot_security_updates" "auth_action" {
   repository = github_repository.auth_action.name
   enabled    = false
-
-  depends_on = [github_repository_vulnerability_alerts.auth_action]
 }
