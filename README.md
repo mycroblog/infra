@@ -77,6 +77,32 @@ PR を作成できるのは collaborator のみで、Issue は無効にしてい
 Cloud Identity Group と同期する場合は、`service/gcp/groups.tf` の `cloud_identity_groups` に Group を追加してください。
 Group がまだ無ければ、同じファイルの `google_cloud_identity_group.list` に追加すると作成されます。
 
+## バージョンアップのお知らせ
+
+`rc.mycroblog.dev` と `mycroblog.com` のバージョンを上げて apply が成功すると、`.github/workflows/announce-upgrade.yml` が次の処理をします。
+
+1. サーバーが新しいバージョンで応答するのを確かめ、「mycroblog vX.Y.Z has arrived」という英語のお知らせを公開します。本文は GitHub の Release ページへのリンクです。
+2. 以前のバージョンの同じ形のタイトルのお知らせを取り下げます。それ以外のお知らせには触りません。
+
+トークンは使うたびに変わり、30 日使わないと失効するため、毎週月曜にも更新しています。
+
+### 認証情報の登録
+
+最初の設定時と、トークンが失効したときに、サーバーごとに行います。
+
+1. お知らせ用のアカウントを作り、`manage_announcements` だけを持つロールを付けます。
+2. そのアカウントでサインインし、「設定 → アプリ」で公開クライアント (シークレットなし) のアプリを登録します。スコープは `admin:manage_announcements` だけにします。
+3. そのアプリから自分用のトークンを同じスコープで発行し、クライアント ID とリフレッシュトークンを登録します。
+   シークレットは `announcer-rc-mycroblog-dev` または `announcer-mycroblog-com` です。
+
+   ```sh
+   read -rp 'client_id: ' id; read -rsp 'refresh_token: ' token; echo
+   jq -n --arg id "$id" --arg token "$token" '{client_id: $id, refresh_token: $token}' \
+     | gcloud secrets versions add <シークレット> --data-file=- --project=mycroblog
+   ```
+
+4. Actions の「Announce upgrade」を `main` で手動実行して確かめます。今のバージョンのお知らせがまだなければ公開され、利用者に通知が届きます。
+
 ## ライセンス
 
 [MIT License](LICENSE)

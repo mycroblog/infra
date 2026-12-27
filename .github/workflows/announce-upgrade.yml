@@ -1,0 +1,59 @@
+name: Announce upgrade
+
+# mycroblog のサーバーのバージョンアップを、そのサーバーのお知らせに載せる。
+# OpenTofu の apply が成功した後に実行し、公開済みのバージョンなら何もしない。
+on:
+  workflow_run:
+    workflows: [OpenTofu]
+    types: [completed]
+    branches: [main]
+  # リフレッシュトークンは 30 日で失効するため、リリースがなくても毎週更新する
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  announce:
+    # PR の実行 (plan) や、apply に失敗・却下した実行では動かさない
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: rc.mycroblog.dev
+            secret: announcer-rc-mycroblog-dev
+            version-file: app/rc.mycroblog.dev/main.tf
+          - host: mycroblog.com
+            secret: announcer-mycroblog-com
+            version-file: app/mycroblog.com/mycroblog.tf
+    # 同じリフレッシュトークンを同時に使わないようにする
+    concurrency:
+      group: announce-upgrade-${{ matrix.host }}
+      cancel-in-progress: false
+    steps:
+      # apply したコミットのバージョンを待つ
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      # main ブランチからのみ利用できる、お知らせ専用の SA (service/gcp/announcer.tf)
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: upgrade-announcer@mycroblog.iam.gserviceaccount.com
+      - env:
+          HOST: ${{ matrix.host }}
+          SECRET: ${{ matrix.secret }}
+          VERSION_FILE: ${{ matrix.version-file }}
+          REFRESH_ONLY: ${{ github.event_name == 'schedule' && '--refresh-only' || '' }}
+        run: python3 scripts/announce-upgrade.py --host "$HOST" --secret "$SECRET" --version-file "$VERSION_FILE" ${REFRESH_ONLY:+"$REFRESH_ONLY"}
