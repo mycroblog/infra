@@ -84,22 +84,23 @@ Group がまだ無ければ、同じファイルの `google_cloud_identity_group
 1. サーバーが新しいバージョンで応答するのを確かめ、「mycroblog vX.Y.Z has arrived」という英語のお知らせを公開します。本文は GitHub の Release ページへのリンクです。
 2. 以前のバージョンの同じ形のタイトルのお知らせを取り下げます。それ以外のお知らせには触りません。
 
-トークンは使うたびに変わり、30 日使わないと失効するため、毎週月曜にも更新しています。
+認証には [mycroblog/auth-action](https://github.com/mycroblog/auth-action) を使い、サーバーの認証情報はどこにも保存していません。サーバーは、アプリの Trust Policy に合う GitHub の ID トークンを持つジョブにだけ、1 時間有効なアクセストークンを発行します。
 
-### 認証情報の登録
+### サーバーの設定
 
-最初の設定時と、トークンが失効したときに、サーバーごとに行います。
+サーバーごとに 1 回だけ行います。
 
 1. お知らせ用のアカウントを作り、`manage_announcements` だけを持つロールを付けます。
 2. そのアカウントでサインインし、「設定 → アプリ」で公開クライアント (シークレットなし) のアプリを登録します。スコープは `admin:manage_announcements` だけにします。
-3. そのアプリから自分用のトークンを同じスコープで発行し、クライアント ID とリフレッシュトークンを登録します。
-   シークレットは `announcer-rc-mycroblog-dev` または `announcer-mycroblog-com` です。
+3. アプリのページで Trust Policy を追加し、クライアント ID をワークフローの `client-id` に書きます。
 
-   ```sh
-   read -rp 'client_id: ' id; read -rsp 'refresh_token: ' token; echo
-   jq -n --arg id "$id" --arg token "$token" '{client_id: $id, refresh_token: $token}' \
-     | gcloud secrets versions add <シークレット> --data-file=- --project=mycroblog
-   ```
+   | 項目 | 値 |
+   |---|---|
+   | ジョブの実行環境 | GitHub Actions |
+   | Owner / リポジトリ | `mycroblog` / `infra` |
+   | 対象 | ブランチ `main` |
+   | Owner ID / リポジトリ ID | `346242925` / `1435572834` |
+   | スコープ | `admin:manage_announcements` |
 
 4. Actions の「Announce upgrade」を `main` で手動実行して確かめます。今のバージョンのお知らせがまだなければ公開され、利用者に通知が届きます。
 
