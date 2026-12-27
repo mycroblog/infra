@@ -39,9 +39,3 @@ resource "aws_budgets_budget" "monthly" {
     }
   }
 }
-
-# 初期設定でコンソールから作成した予算 (100USD Badget) を取り込み、名前を変えて作り直す
-import {
-  to = aws_budgets_budget.monthly
-  id = "${local.management_account_id}:100USD Badget"
-}

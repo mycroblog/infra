@@ -82,9 +82,3 @@ resource "github_actions_environment_variable" "firebase_local_xml" {
   variable_name = "FIREBASE_LOCAL_XML"
   value         = local.firebase_local_xml
 }
-
-# mycroblog/mobile 側で手動で登録したものを取り込む
-import {
-  to = github_actions_environment_variable.firebase_local_xml
-  id = "${local.github_repository}:beta-android:FIREBASE_LOCAL_XML"
-}
