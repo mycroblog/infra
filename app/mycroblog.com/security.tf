@@ -1,7 +1,7 @@
 # mycroblog-com アカウントのセキュリティ設定。Organization 全体の設定は service/aws にある。
 
 # S3 のバケットやオブジェクトを誤って公開できないようにする。
-# 公開する必要があるものは CloudFront 経由 (OAC) で配信する。
+# メディアのバケットも非公開のままで、my サーバー (ECS) が読んで /media/ で返し、CloudFront がキャッシュする (mycroblog.tf)。
 resource "aws_s3_account_public_access_block" "this" {
   block_public_acls       = true
   block_public_policy     = true
