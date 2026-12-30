@@ -1,5 +1,5 @@
 # ゾーン全体に効く設定。rc.mycroblog.dev などの mycroblog (ActivityPub) のインスタンスを Cloudflare の proxy 越しに公開するための前提。
-# mycroblog/my の docs/operations/deploy-cloud-run.md の「Cloudflare」を参照。
+# mycroblog/my の docs/operations/deploy-google-cloud.md の「Cloudflare」を参照。
 
 # Bot Fight Mode は除外ルールを設定できない。そのため /ap/ や /.well-known/ に来る他のサーバーからのリクエストにも
 # チャレンジを返してしまい、連合が壊れる。

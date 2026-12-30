@@ -1,5 +1,5 @@
 # Organization のメンバー。メーリングリスト、GitHub Organization のメンバーとチーム、
-# Cloud Identity Group のメンバーを同期する。
+# Cloud Identity Group のメンバー、AWS の IAM Identity Center のユーザーとグループを同期する。
 # 転送先のメールアドレスは公開リポジトリに置かず、Secret Manager の member-emails に
 # {"<GitHub login>": "<email>"} の JSON で登録する。
 

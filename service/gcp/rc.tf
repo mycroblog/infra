@@ -18,7 +18,7 @@ locals {
 
   rc_project_id = "mycroblog-rc-5996"
 
-  # docs/operations/deploy-cloud-run.md (mycroblog/my) の「Enable the APIs」に、
+  # docs/operations/deploy-google-cloud.md (mycroblog/my) の「Enable the APIs」に、
   # KEK 用の Cloud KMS、monitoring-gcp 用の Cloud Monitoring、billing-gcp 用の BigQuery、
   # アラートを Discord に流す Eventarc と Workflows (app/rc.mycroblog.dev/discord.tf) を加えたもの。
   # ingress に load balancer を使わないため compute.googleapis.com は有効にしない。
@@ -142,7 +142,7 @@ resource "google_project_iam_member" "rc_tofu_apply" {
   member  = google_service_account.tofu_apply.member
 }
 
-# 人による運用 (upgrade.sh / console.sh、ログの閲覧、障害対応) は組織の管理者が行う
+# 人による運用 (console.sh、ログの閲覧、障害対応) は組織の管理者が行う
 resource "google_project_iam_member" "rc_operators" {
   project = google_project.rc.project_id
   role    = "roles/owner"

@@ -12,7 +12,7 @@ locals {
   github_subject_prefix = "repo:mycroblog@346242925/mobile@${local.github_repository_id}"
 
   # mycroblog/mobile で手動で作った Environment。main ブランチに限定してある。
-  # Secret も手動で登録しているため、ここでは Environment 自体は管理せず、変数だけを追加する
+  # ここでは Environment 自体は管理せず、変数だけを追加する。署名などの鍵は Secret Manager から読む (service/gcp/mobile-secrets.tf)
   beta_environments = toset(["beta-android", "beta-ios"])
 
   beta_variables = {

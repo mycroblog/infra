@@ -11,7 +11,7 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.0"
     }
-    # billing.tf の Cloudflare の料金取り込み用のトークン
+    # billing.tf の Cloudflare の料金取り込み用のトークンと、captcha.tf の Turnstile のウィジェット
     cloudflare = {
       source  = "cloudflare/cloudflare"
       version = "~> 5.0"
@@ -65,7 +65,7 @@ provider "neon" {}
 # Bot トークンは環境変数 DISCORD_TOKEN で渡す (Secret Manager の discord-bot-token)
 provider "discord" {}
 
-# Route 53 Domains と、リージョンごとの設定 (EBS) 用
+# Route 53 Domains、CloudFront の証明書 (mycroblog.tf)、リージョンごとの設定 (EBS) 用
 provider "aws" {
   alias               = "us_east_1"
   region              = "us-east-1"

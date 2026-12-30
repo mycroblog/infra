@@ -7,7 +7,8 @@
 #   - 監視: monitoring-gcp を入れる
 #   - 課金: billing section ではなく settings で、mycroblog にある BigQuery エクスポートを読む
 # 手順は mycroblog/my の docs/operations/deploy-google-cloud.md を参照。
-# 公開モジュール mycroblog-gcp を使い、Neon と billing の権限だけを root に置いている。
+# 公開モジュール mycroblog-gcp を使い、Neon、billing の権限、Neon の料金を取り込むプラグイン (billing-neon.tf)、
+# Discord への通知 (discord.tf) を root に置いている。
 # apply するマシン (CI) に gcloud と jq が必要 (migrate.sh)。
 
 terraform {
