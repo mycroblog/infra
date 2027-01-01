@@ -45,7 +45,8 @@ resource "google_project_service" "mobile" {
 
 # 組織では iam.managed.disableServiceAccountKeyCreation で SA の鍵の発行を禁止している。
 # しかし通知の中継サーバー (Cloudflare Workers) は、FCM に送信するために SA push-relay の鍵を使う (app/mobile/relay.tf)。
-# この鍵を発行できるように、mobile プロジェクトでだけ制約を解除する。
+# テスターの管理ページ (同じく Workers) も、Firebase のグループに招待するために SA tester-invitations の鍵を使う (app/mobile/testers.tf)。
+# これらの鍵を発行できるように、mobile プロジェクトでだけ制約を解除する。
 resource "google_org_policy_policy" "mobile_service_account_key_creation" {
   name   = "projects/${google_project.mobile.project_id}/policies/iam.managed.disableServiceAccountKeyCreation"
   parent = "projects/${google_project.mobile.project_id}"

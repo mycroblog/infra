@@ -13,7 +13,8 @@ terraform {
 }
 
 locals {
-  # Organization の管理アカウント。Organizations と IAM Identity Center のみを置き、ワークロードは置かない
+  # Organization の管理アカウント。Organization 全体の管理 (Organizations, IAM Identity Center, CloudTrail, GuardDuty, 予算など) と
+  # CI のロールだけを置き、ワークロードは置かない
   management_account_id = "787286314396"
   # IAM Identity Center のホームリージョン
   region = "ap-northeast-1"

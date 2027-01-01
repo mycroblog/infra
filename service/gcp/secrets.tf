@@ -67,7 +67,7 @@ resource "google_secret_manager_secret_iam_member" "member_emails" {
   member    = each.value
 }
 
-# service/discord で使う Discord の Bot トークン。
+# service/discord と、アラート用の Webhook を作る app/mycroblog.com、app/rc.mycroblog.dev で使う Discord の Bot トークン。
 # Discord の Bot トークンには読み取り専用の権限がないため、plan と apply で同じ Bot のトークンを共有する。
 resource "google_secret_manager_secret" "discord_bot_token" {
   secret_id = "discord-bot-token"

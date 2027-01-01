@@ -1,5 +1,5 @@
 # plugins.mycroblog.dev: mycroblog/plugin が配るプラグインの apt リポジトリ。
-# 中身 (reprepro の出力) は mycroblog/plugin の GitHub Actions がタグ plugins/*/v* から R2 にアップロードする。
+# 中身 (deb/publish.sh が apt-ftparchive で作る) は mycroblog/plugin の GitHub Actions がタグ plugins/*/v* から R2 にアップロードする。
 # ここではバケット、公開用のドメイン、アップロード用の R2 API トークンと、それを渡す Environment apt を管理する。
 #
 # バケット mycroblog-plugins は plugins.mycroblog.dev で公開する。
