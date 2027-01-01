@@ -1,0 +1,75 @@
+# Cloud Monitoring の Pub/Sub 通知から Better Stack の Incident を作り、アラートが閉じたら解決済みにする (betterstack.tf)。
+# 式 (${...}) はシングルクォートで囲むこと。": " などを含むと YAML として途中で切れる。
+# event は Eventarc の CloudEvent で、event.data.message.data が通知の JSON (base64)。
+# 通知の形式: https://cloud.google.com/monitoring/support/notification-options#schema-pubsub
+# API: https://betterstack.com/docs/uptime/api/create-a-new-incident/
+main:
+  params: [event]
+  steps:
+    - init:
+        assign:
+          - alert: '${json.decode(base64.decode(event.data.message.data)).incident}'
+          - state: '${text.to_lower(default(map.get(alert, "state"), ""))}'
+          - policy: '${default(map.get(alert, "policy_name"), "Cloud Monitoring")}'
+          - summary: '${default(map.get(alert, "summary"), "")}'
+          - documentation: '${default(map.get(alert, ["documentation", "content"]), "")}'
+          - url: '${default(map.get(alert, "url"), "")}'
+          # 復旧の通知から同じ Incident を探すための印。Incident のメタデータ Alert に入れる
+          - key: '${sys.get_env("HOST") + "/" + alert.incident_id}'
+          - api: https://incidents.betterstack.com/api/v8/incidents
+    - get_token:
+        call: googleapis.secretmanager.v1.projects.secrets.versions.accessString
+        args:
+          secret_id: '${sys.get_env("SECRET_ID")}'
+          project_id: '${sys.get_env("GOOGLE_CLOUD_PROJECT_ID")}'
+        result: token
+    - set_headers:
+        assign:
+          - headers:
+              # 登録した値の末尾に改行があっても通るようにする
+              Authorization: '${"Bearer " + text.replace_all(token, "\n", "")}'
+    - sync:
+        # 再試行のたびに探し直すので、作成の応答だけが失われても二重に作らない
+        try:
+          steps:
+            - find:
+                call: http.get
+                args:
+                  url: '${api + "?resolved=false&metadata%5BAlert%5D=" + text.url_encode(key)}'
+                  headers: '${headers}'
+                result: found
+            - branch:
+                switch:
+                  - condition: '${state == "open" and len(found.body.data) == 0}'
+                    steps:
+                      - create:
+                          call: http.post
+                          args:
+                            url: '${api}'
+                            headers: '${headers}'
+                            body:
+                              requester_email: '${sys.get_env("REQUESTER_EMAIL")}'
+                              name: '${sys.get_env("HOST")}'
+                              summary: '${policy}'
+                              description: '${summary + "\n\n" + documentation + "\n\n" + url}'
+                              email: true
+                              call: false
+                              sms: false
+                              push: false
+                              metadata:
+                                Alert: '${key}'
+                  - condition: '${state == "closed"}'
+                    steps:
+                      - resolve_all:
+                          for:
+                            value: incident
+                            in: '${found.body.data}'
+                            steps:
+                              - resolve:
+                                  call: http.post
+                                  args:
+                                    url: '${api + "/" + incident.id + "/resolve"}'
+                                    headers: '${headers}'
+                                    body:
+                                      resolved_by: Cloud Monitoring
+        retry: '${http.default_retry}'

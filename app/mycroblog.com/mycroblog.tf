@@ -60,6 +60,8 @@ module "mycroblog" {
     notification_emails = ["ops@mycroblog.dev"]
     # Discord の #mycroblog-com (discord.tf)
     notification_topic_arns = [aws_sns_topic.discord_alerts.arn]
+    # page のアラームだけ Better Stack の Incident にもする (betterstack.tf)
+    page_notification_topic_arns = [aws_sns_topic.betterstack_incidents.arn]
     # MyRemoteMediaCacheOverLimit のしきい値。リモートメディアのキャッシュの上限 4 GiB の 1.2 倍。
     # 上限そのものは DB のインスタンス設定 remote_media_cache_max_bytes で、ここからは変えられない
     # (管理画面の /admin/settings/federation で 4096 MiB にする)。変えるときは両方を揃えること
