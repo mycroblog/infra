@@ -54,8 +54,8 @@ locals {
   media_host = "rc-media.mycroblog.dev" # Universal SSL の対象になるよう 1 階層にしている
 
   # サーバーのイメージ。変えると apply がアップグレードになる (module "mycroblog" を参照)
-  version      = "0.5.3"
-  image_digest = "sha256:77e15234c0a1ba2093870b8ed4ae304b4bb3f6a28797a83efaa73d2bfb2a2ac8"
+  version      = "0.5.5"
+  image_digest = "sha256:2f9cc83d7df97b1d86e594e8c64edd7d9d8756e93699655f4cc033325857f8ac"
 
   cloudflare_zone_id = "d1efd91243643b316be9e4fa39dbd265" # mycroblog.dev
   neon_org_id        = "org-summer-tree-22909412"
@@ -88,7 +88,7 @@ variable "console_enabled" {
 # データを消すリリースでは、upgrade.allow_destructive_for にそのバージョンを入れると my upgrade に -allow-destructive が付く
 # (version と一致するときだけ効くので、残しておいても次のリリースでは効かない)。
 module "mycroblog" {
-  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/mycroblog-gcp?ref=v0.5.3&depth=1"
+  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/mycroblog-gcp?ref=v0.5.5&depth=1"
 
   project_id = local.project_id
   region     = local.region
@@ -145,6 +145,10 @@ module "mycroblog" {
     notification_channels = [google_monitoring_notification_channel.discord.id]
     # Free プランの 1 GB から余裕を引いた値
     database_size_limit_bytes = 800 * 1000 * 1000
+    # MyRemoteMediaCacheOverLimit のしきい値。リモートメディアのキャッシュの上限 4 GiB の 1.2 倍。
+    # 上限そのものは DB のインスタンス設定 remote_media_cache_max_bytes で、ここからは変えられない
+    # (管理画面の /admin/settings/federation で 4096 MiB にする)。変えるときは両方を揃えること
+    remote_media_cache_limit_bytes = floor(1.2 * 4 * 1024 * 1024 * 1024)
   }
 
   # _Trace はコンソールの Trace explorer で us に作られていた。場所は変えられず、プロジェクトに 1 つしか持てないため、
@@ -204,7 +208,7 @@ locals {
 # internal のモジュールは入出力の互換性が保証されないため、ref を上げるときはリリース間の差分を確認すること。
 
 module "db" {
-  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/modules/internal/db-neon?ref=v0.5.3&depth=1"
+  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/modules/internal/db-neon?ref=v0.5.5&depth=1"
 
   org_id    = local.neon_org_id
   region_id = "aws-ap-southeast-1"

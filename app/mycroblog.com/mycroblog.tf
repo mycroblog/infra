@@ -11,14 +11,14 @@
 
 locals {
   # サーバーのイメージ。変えると apply がアップグレードになる
-  version      = "0.5.3"
-  image_digest = "sha256:77e15234c0a1ba2093870b8ed4ae304b4bb3f6a28797a83efaa73d2bfb2a2ac8"
+  version      = "0.5.5"
+  image_digest = "sha256:2f9cc83d7df97b1d86e594e8c64edd7d9d8756e93699655f4cc033325857f8ac"
 
   neon_org_id = "org-summer-tree-22909412" # rc と同じ組織
 }
 
 module "mycroblog" {
-  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/mycroblog-aws?ref=v0.5.3&depth=1"
+  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/mycroblog-aws?ref=v0.5.5&depth=1"
 
   host = local.domain
   image = {
@@ -60,6 +60,10 @@ module "mycroblog" {
     notification_emails = ["ops@mycroblog.dev"]
     # Discord の #mycroblog-com (discord.tf)
     notification_topic_arns = [aws_sns_topic.discord_alerts.arn]
+    # MyRemoteMediaCacheOverLimit のしきい値。リモートメディアのキャッシュの上限 4 GiB の 1.2 倍。
+    # 上限そのものは DB のインスタンス設定 remote_media_cache_max_bytes で、ここからは変えられない
+    # (管理画面の /admin/settings/federation で 4096 MiB にする)。変えるときは両方を揃えること
+    remote_media_cache_limit_bytes = floor(1.2 * 4 * 1024 * 1024 * 1024)
   }
 
   # AWS と Cloudflare の費用を 1 日 1 回取り込み、管理画面の費用に出す (billing.tf)。
@@ -152,7 +156,7 @@ resource "aws_acm_certificate_validation" "cloudfront" {
 # internal のモジュールは入出力の互換性が保証されないため、ref を上げるときは差分を確認すること。
 
 module "db" {
-  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/modules/internal/db-neon?ref=v0.5.3&depth=1"
+  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/modules/internal/db-neon?ref=v0.5.5&depth=1"
 
   org_id    = local.neon_org_id
   name      = "mycroblog-com"
