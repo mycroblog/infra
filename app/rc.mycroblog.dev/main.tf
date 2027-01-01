@@ -33,6 +33,11 @@ terraform {
       source  = "kirchdev/discord"
       version = "0.11.0"
     }
+    # betterstack.tf の連携
+    betteruptime = {
+      source  = "BetterStackHQ/better-uptime"
+      version = "~> 0.22"
+    }
     # db-neon が完全一致で固定している
     neon = {
       source  = "kislerdm/neon"
@@ -74,6 +79,9 @@ provider "neon" {}
 
 # Bot トークンは環境変数 DISCORD_TOKEN で渡す (Secret Manager の discord-bot-token)
 provider "discord" {}
+
+# API トークンは環境変数 BETTERUPTIME_API_TOKEN で渡す
+provider "betteruptime" {}
 
 variable "console_enabled" {
   description = "console ジョブを作る。使う間だけ -var console_enabled=true で apply する"
@@ -143,6 +151,8 @@ module "mycroblog" {
     notification_emails = ["ops@mycroblog.dev"]
     # Discord の #rc-mycroblog-dev (discord.tf)
     notification_channels = [google_monitoring_notification_channel.discord.id]
+    # page のアラートだけ Better Stack の Incident にもする (betterstack.tf)
+    page_notification_channels = [google_monitoring_notification_channel.betterstack.id]
     # Free プランの 1 GB から余裕を引いた値
     database_size_limit_bytes = 800 * 1000 * 1000
     # MyRemoteMediaCacheOverLimit のしきい値。リモートメディアのキャッシュの上限 4 GiB の 1.2 倍。
