@@ -143,6 +143,8 @@ module "mycroblog" {
     notification_emails = ["ops@mycroblog.dev"]
     # Discord の #rc-mycroblog-dev (discord.tf)
     notification_channels = [google_monitoring_notification_channel.discord.id]
+    # page のアラートだけ Better Stack の Incident にもする (betterstack.tf)
+    page_notification_channels = [google_monitoring_notification_channel.betterstack.id]
     # Free プランの 1 GB から余裕を引いた値
     database_size_limit_bytes = 800 * 1000 * 1000
     # MyRemoteMediaCacheOverLimit のしきい値。リモートメディアのキャッシュの上限 4 GiB の 1.2 倍。

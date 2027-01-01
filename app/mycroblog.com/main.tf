@@ -16,7 +16,7 @@ terraform {
       source  = "cloudflare/cloudflare"
       version = "~> 5.0"
     }
-    # discord.tf の Lambda の zip を作る
+    # discord.tf と betterstack.tf の Lambda の zip を作る
     archive = {
       source  = "hashicorp/archive"
       version = "~> 2.0"
