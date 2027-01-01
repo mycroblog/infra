@@ -53,8 +53,8 @@ locals {
   media_host = "rc-media.mycroblog.dev" # Universal SSL の対象になるよう 1 階層にしている
 
   # サーバーのイメージ。変えると apply がアップグレードになる (module "mycroblog" を参照)
-  version      = "0.5.4"
-  image_digest = "sha256:c5145f6dc362470d326881eb8ab226cb725584701e7fd93264f6d2b33409c3bd"
+  version      = "0.5.5"
+  image_digest = "sha256:2f9cc83d7df97b1d86e594e8c64edd7d9d8756e93699655f4cc033325857f8ac"
 
   cloudflare_zone_id = "d1efd91243643b316be9e4fa39dbd265" # mycroblog.dev
   neon_org_id        = "org-summer-tree-22909412"
@@ -87,7 +87,7 @@ variable "console_enabled" {
 # データを消すリリースでは、upgrade.allow_destructive_for にそのバージョンを入れると my upgrade に -allow-destructive が付く
 # (version と一致するときだけ効くので、残しておいても次のリリースでは効かない)。
 module "mycroblog" {
-  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/mycroblog-gcp?ref=v0.5.4&depth=1"
+  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/mycroblog-gcp?ref=v0.5.5&depth=1"
 
   project_id = local.project_id
   region     = local.region
@@ -203,7 +203,7 @@ locals {
 # internal のモジュールは入出力の互換性が保証されないため、ref を上げるときはリリース間の差分を確認すること。
 
 module "db" {
-  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/modules/internal/db-neon?ref=v0.5.4&depth=1"
+  source = "git::https://github.com/mycroblog/my.git//deploy/opentofu/modules/internal/db-neon?ref=v0.5.5&depth=1"
 
   org_id    = local.neon_org_id
   region_id = "aws-ap-southeast-1"
