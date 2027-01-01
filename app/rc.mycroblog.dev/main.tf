@@ -144,6 +144,10 @@ module "mycroblog" {
     notification_channels = [google_monitoring_notification_channel.discord.id]
     # Free プランの 1 GB から余裕を引いた値
     database_size_limit_bytes = 800 * 1000 * 1000
+    # MyRemoteMediaCacheOverLimit のしきい値。リモートメディアのキャッシュの上限 4 GiB の 1.2 倍。
+    # 上限そのものは DB のインスタンス設定 remote_media_cache_max_bytes で、ここからは変えられない
+    # (管理画面の /admin/settings/federation で 4096 MiB にする)。変えるときは両方を揃えること
+    remote_media_cache_limit_bytes = floor(1.2 * 4 * 1024 * 1024 * 1024)
   }
 
   # _Trace はコンソールの Trace explorer で us に作られていた。場所は変えられず、プロジェクトに 1 つしか持てないため、

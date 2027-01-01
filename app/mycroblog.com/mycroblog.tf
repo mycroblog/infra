@@ -60,6 +60,10 @@ module "mycroblog" {
     notification_emails = ["ops@mycroblog.dev"]
     # Discord の #mycroblog-com (discord.tf)
     notification_topic_arns = [aws_sns_topic.discord_alerts.arn]
+    # MyRemoteMediaCacheOverLimit のしきい値。リモートメディアのキャッシュの上限 4 GiB の 1.2 倍。
+    # 上限そのものは DB のインスタンス設定 remote_media_cache_max_bytes で、ここからは変えられない
+    # (管理画面の /admin/settings/federation で 4096 MiB にする)。変えるときは両方を揃えること
+    remote_media_cache_limit_bytes = floor(1.2 * 4 * 1024 * 1024 * 1024)
   }
 
   # AWS と Cloudflare の費用を 1 日 1 回取り込み、管理画面の費用に出す (billing.tf)。
