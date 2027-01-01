@@ -66,6 +66,13 @@ mycroblog/mobile の Beta ワークフローは、OIDC で SA `app-distribution`
 Zero Trust のチームは、apply より先に Cloudflare のダッシュボードで作っておきます。
 Cloudflare の API トークンには、D1 と Access: Apps and Policies の権限が必要です (`cloudflare-api-token-apply` は Edit、`cloudflare-api-token-plan` は Read)。
 
+## Google Play へのアップロード
+
+mycroblog/mobile の Beta ワークフローは、OIDC で SA `play-upload` を借用して Google Play の内部テストにアップロードします (`play.tf`)。鍵は要りません。
+
+Google Play の権限は IAM では付けられないため、最初に Play Console の「ユーザーと権限」で `play-upload@mycroblog-mobile-7316.iam.gserviceaccount.com` を招待し、
+アプリ `mycroblog` のテスト版をリリースする権限を付けます。
+
 ## 証明書と鍵
 
 署名用の証明書、プロビジョニングプロファイル、keystore、APNs と App Store Connect のキー、FCM の鍵、テスターを招待する鍵は、`mycroblog` プロジェクトの Secret Manager (`mobile-*`) に置きます。mycroblog/mobile の Environment `beta-ios`、`beta-android`、`relay`、`site` のジョブは、それぞれ自分の分だけを読めます。一覧と登録の手順は `service/gcp/mobile-secrets.tf` にあります。

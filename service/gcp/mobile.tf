@@ -7,6 +7,7 @@ locals {
   mobile_project_id = "mycroblog-mobile-7316"
 
   mobile_services = [
+    "androidpublisher.googleapis.com", # Google Play へのアップロード
     "cloudresourcemanager.googleapis.com",
     "fcm.googleapis.com",
     "fcmregistrations.googleapis.com", # 端末の登録トークンの発行
