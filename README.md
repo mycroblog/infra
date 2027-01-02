@@ -20,7 +20,7 @@ mycroblog のインフラを OpenTofu で管理するリポジトリです。
 | `app/mobile` | mycroblog/mobile の Firebase (Android / iOS アプリの登録, 通知の中継サーバーが FCM に送信するための SA, CI が App Distribution に配布するための Workload Identity と SA, 中継サーバーのデプロイ用の Cloudflare の API トークンと mycroblog/mobile の Environment `relay` の変数, テスターの申し込みのデータベース (D1) と管理ページの Cloudflare Access, 招待用の SA, サイトと管理ページのデプロイ用の API トークンと Environment `site`) |
 | `app/nightly.mycroblog.dev` | 未使用。backend と暗号化の設定だけで、リソースはまだない |
 | `app/plugins.mycroblog.dev` | mycroblog/plugin の apt リポジトリ (R2 のバケット, Custom Domain と `/` の書き換え, アップロード用の R2 API トークン, 署名鍵と mycroblog/plugin の Environment `apt`) |
-| `app/rc.mycroblog.dev` | リリース候補を動かす rc.mycroblog.dev (GCP の `mycroblog-rc-5996` の asia-southeast1。mycroblog-gcp による Cloud Run, Cloudflare の proxy とメディア用の `rc-media.mycroblog.dev`, Neon の DB, GCP と Neon の料金取り込み, アラートの Discord への通知) |
+| `app/rc.mycroblog.dev` | リリース候補を動かす rc.mycroblog.dev (GCP の `mycroblog-rc-5996` の asia-southeast1。mycroblog-gcp による Cloud Run, domain mapping と、Cloudflare の proxy 越しに配信するメディア用の `rc-media.mycroblog.dev`, Neon の DB, GCP と Neon の料金取り込み, アラートの Discord への通知) |
 | `app/status.mycroblog.dev` | 各サービスの死活監視とステータスページ (Better Stack の監視とステータスページ, `status.mycroblog.dev` の DNS レコード) |
 | `app/themes.mycroblog.dev` | mycroblog/theme のテーマカタログ (Custom Domain, R2 のバケット, デプロイ用の API トークンと mycroblog/theme の Environment `production`) |
 | `members.yaml` | メンバーと所属リスト。上記の各サービスに同期される |
