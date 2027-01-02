@@ -73,6 +73,12 @@ mycroblog/mobile の Beta ワークフローは、OIDC で SA `play-upload` を�
 Google Play の権限は IAM では付けられないため、最初に Play Console の「ユーザーと権限」で `play-upload@mycroblog-mobile-7316.iam.gserviceaccount.com` を招待し、
 アプリ `mycroblog` のテスト版をリリースする権限を付けます。
 
+## ストアの状態の投稿
+
+mycroblog/mobile の Announce ワークフローは、App Store Connect と Google Play の審査と公開の状態を読み、`@mobile@mycroblog.com` として投稿します (`announce.tf`)。
+SA `play-upload` と、Beta ワークフローと同じ App Store Connect のキーを使うため、新しい鍵は要りません。
+アカウントとアプリの用意は、mycroblog/mobile の [CONTRIBUTING.md](https://github.com/mycroblog/mobile/blob/main/CONTRIBUTING.md) にあります。アカウントのメールアドレスは `mobile@mycroblog.dev` です。
+
 ## 証明書と鍵
 
-署名用の証明書、プロビジョニングプロファイル、keystore、APNs と App Store Connect のキー、FCM の鍵、テスターを招待する鍵は、`mycroblog` プロジェクトの Secret Manager (`mobile-*`) に置きます。mycroblog/mobile の Environment `beta-ios`、`beta-android`、`relay`、`site` のジョブは、それぞれ自分の分だけを読めます。一覧と登録の手順は `service/gcp/mobile-secrets.tf` にあります。
+署名用の証明書、プロビジョニングプロファイル、keystore、APNs と App Store Connect のキー、FCM の鍵、テスターを招待する鍵は、`mycroblog` プロジェクトの Secret Manager (`mobile-*`) に置きます。mycroblog/mobile の Environment `beta-ios`、`beta-android`、`relay`、`site`、`announce` のジョブは、それぞれ自分の分だけを読めます。一覧と登録の手順は `service/gcp/mobile-secrets.tf` にあります。
