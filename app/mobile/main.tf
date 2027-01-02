@@ -1,6 +1,6 @@
 # mycroblog/mobile (iOS / Android アプリ) の Firebase。
 # 通知で FCM を使うのは Android だけで、iOS は中継サーバーが APNs に直接送る
-# (mycroblog/mobile の docs/adr/0005-push-relay.md)。iOS アプリの登録はベータ版の配布 (distribution.tf) に使う。
+# (mycroblog/mobile の docs/adr/0005-push-relay.md)。iOS アプリの登録は、ベータ版の配布 (distribution.tf) とクラッシュの記録 (Crashlytics) に使う。
 
 terraform {
   required_providers {

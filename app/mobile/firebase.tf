@@ -56,6 +56,21 @@ locals {
   )
 }
 
+data "google_firebase_apple_app_config" "this" {
+  provider = google-beta
+
+  app_id = google_firebase_apple_app.this.app_id
+}
+
+locals {
+  # iOS アプリがクラッシュの記録 (Crashlytics) を送るときに使う API キー。設定は plist で返り、OpenTofu には plist を読む関数がない。
+  # firebase_local_xml と同じく秘密ではないが、plan のログに出さないよう sensitive にする。
+  firebase_apple_api_key = sensitive(one(regex(
+    "<key>API_KEY</key>\\s*<string>([^<]+)</string>",
+    base64decode(data.google_firebase_apple_app_config.this.config_file_contents),
+  )))
+}
+
 output "firebase_local_xml" {
   sensitive = true
   value     = local.firebase_local_xml
