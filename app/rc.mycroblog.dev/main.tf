@@ -194,7 +194,7 @@ module "mycroblog" {
 # rc.mycroblog.dev の DNS と、Cloudflare の proxy を外す移行 (2027-01)
 #   1. サーバーが origin secret を要求しないようにする。proxy とヘッダーは残す (この状態)
 #   2. host_proxied を false にして、domain mapping で直接受ける。問題があれば true に戻す
-#   3. cloudflare_ruleset.origin_secret と random_password.origin_secret、moved ブロックを消す
+#   3. cloudflare_ruleset.origin_secret と moved ブロックを消す
 # 1 と 2 を同時に行うと、サーバーが origin secret を要求したままヘッダーが付かなくなり、403 を返す時間ができる。
 #
 # domain mapping の証明書は、proxy なしの CNAME (ghs.googlehosted.com) で発行された (2026-11-09。有効期限は 2027-02-07)。
@@ -214,39 +214,24 @@ resource "cloudflare_dns_record" "host" {
   ttl     = 1 # 自動
 }
 
-resource "random_password" "origin_secret" {
-  length  = 64
-  special = false
-}
-
-# サーバーの新しいリビジョンに切り替わるまで、古いリビジョンが要求するヘッダーを付け続ける
+# サーバーの新しいリビジョンに切り替わるまで、古いリビジョンが要求するヘッダーを付け続ける。
+# 値を生成する random_password はモジュールの中にあって引き継げず、この移行で消える。
+# そのため、ルールは Cloudflare にある今の中身のまま残し (ignore_changes)、ここには書かない。
 resource "cloudflare_ruleset" "origin_secret" {
   zone_id = local.cloudflare_zone_id
   name    = "my origin secret"
   kind    = "zone"
   phase   = "http_request_late_transform"
-  rules = [
-    {
-      description = "Show the server that the request came through Cloudflare"
-      expression  = "http.host eq \"${local.host}\" or http.host eq \"${local.media_host}\""
-      action      = "rewrite"
-      action_parameters = {
-        headers = {
-          "x-my-origin-secret" = { operation = "set", value = random_password.origin_secret.result }
-        }
-      }
-    },
-  ]
+  rules   = []
+
+  lifecycle {
+    ignore_changes = [rules]
+  }
 }
 
 moved {
   from = module.mycroblog.module.ingress_cloudflare.cloudflare_dns_record.host
   to   = cloudflare_dns_record.host
-}
-
-moved {
-  from = module.mycroblog.random_password.origin_secret
-  to   = random_password.origin_secret
 }
 
 moved {
