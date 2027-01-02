@@ -16,6 +16,7 @@ lists:
   - sponsors
   - android-reviewer
   - ios-reviewer
+  - mobile
 
 # GitHub login をキーにする
 #   github_role: GitHub Organization での役割 (admin: owner / member)。admin は Cloud Identity Group でも OWNER になる
@@ -37,3 +38,4 @@ members:
       - sponsors
       - android-reviewer
       - ios-reviewer
+      - mobile

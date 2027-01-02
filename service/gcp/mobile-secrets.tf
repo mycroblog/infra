@@ -1,4 +1,4 @@
-# mycroblog/mobile の署名と配布、通知の中継サーバーに使う証明書と鍵、テスターを招待する鍵、審査の連絡先。原本の保管と、Beta、Relay、Site のワークフローからの読み出しに使う。
+# mycroblog/mobile の署名と配布、通知の中継サーバーに使う証明書と鍵、テスターを招待する鍵、審査の連絡先。原本の保管と、Beta、Relay、Site、Announce のワークフローからの読み出しに使う。
 # GitHub の Secret は登録した後に読み出せず、.p8 は発行時に一度しかダウンロードできないため、ここに置く。
 #
 # mycroblog-mobile-7316 は請求先がなく Secret Manager を使えないため、mycroblog に置く。
@@ -99,4 +99,13 @@ resource "google_secret_manager_secret_iam_member" "mobile_site_asc_issuer_id" {
   secret_id = google_secret_manager_secret.mobile["mobile-asc-issuer-id"].id
   role      = "roles/secretmanager.secretAccessor"
   member    = "${local.mobile_github_subject_prefix}:environment:site"
+}
+
+# Announce のワークフロー (app/mobile/announce.tf) は、審査の状態を読むために Beta と同じキーを使う
+resource "google_secret_manager_secret_iam_member" "mobile_announce_asc" {
+  for_each = toset(["mobile-asc-key", "mobile-asc-key-id", "mobile-asc-issuer-id"])
+
+  secret_id = google_secret_manager_secret.mobile[each.key].id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "${local.mobile_github_subject_prefix}:environment:announce"
 }
