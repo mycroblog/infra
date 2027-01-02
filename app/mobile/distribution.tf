@@ -82,3 +82,11 @@ resource "github_actions_environment_variable" "firebase_local_xml" {
   variable_name = "FIREBASE_LOCAL_XML"
   value         = local.firebase_local_xml
 }
+
+# Beta ワークフローが iOS アプリに入れる API キー (firebase.tf)。ないとビルドはクラッシュの記録を送らない
+resource "github_actions_environment_variable" "firebase_api_key" {
+  repository    = local.github_repository
+  environment   = "beta-ios"
+  variable_name = "FIREBASE_API_KEY"
+  value         = local.firebase_apple_api_key
+}

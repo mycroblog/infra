@@ -1,6 +1,6 @@
 # mycroblog/mobile (dev.mycroblog.app) の Firebase 用のプロジェクト。中身は app/mobile で管理する。
 #
-# Firebase で使うのは無料の Cloud Messaging と App Distribution だけなので、請求先アカウントは紐付けない (Spark プラン)。
+# Firebase で使うのは無料の Cloud Messaging、App Distribution、Crashlytics だけなので、請求先アカウントは紐付けない (Spark プラン)。
 # 作成に必要な CI の SA の権限は rc.tf のものと同じ。
 
 locals {

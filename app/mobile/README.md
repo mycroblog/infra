@@ -1,6 +1,6 @@
 # app/mobile
 
-[mycroblog/mobile](https://github.com/mycroblog/mobile) の Firebase (Android の通知に使う FCM と、ベータ版の配布に使う App Distribution) を管理します。
+[mycroblog/mobile](https://github.com/mycroblog/mobile) の Firebase (Android の通知に使う FCM、ベータ版の配布に使う App Distribution、クラッシュの記録を受け取る Crashlytics) を管理します。
 プロジェクト `mycroblog-mobile-7316` 自体は `service/gcp/mobile.tf` で作成しています。先に `service/gcp` を apply してください。
 
 ## Android アプリの設定
