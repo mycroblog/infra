@@ -2,7 +2,7 @@
 # mycroblog/my の deploy/opentofu/examples/gcp-cloud-run-neon をもとに、以下を変えている。
 #   - DB: Neon を db-neon で作る (Free プラン)
 #   - KEK: Cloud KMS に置く
-#   - 入口: Cloud Run の domain mapping (Cloudflare の proxy を外す移行の途中。下の host_proxied を参照)
+#   - 入口: Cloud Run の domain mapping (Cloudflare は DNS だけ。下の host_proxied を参照)
 #   - メディア: rc-media.mycroblog.dev から Cloudflare のキャッシュ越しに配信する
 #   - 監視: monitoring-gcp を入れる
 #   - 課金: billing section ではなく settings で、mycroblog にある BigQuery エクスポートを読む
@@ -192,8 +192,8 @@ module "mycroblog" {
 
 # ---------------------------------------------------------------------------------------------------------------------------------
 # rc.mycroblog.dev の DNS と、Cloudflare の proxy を外す移行 (2027-01)
-#   1. サーバーが origin secret を要求しないようにする。proxy とヘッダーは残す (この状態)
-#   2. host_proxied を false にして、domain mapping で直接受ける。問題があれば true に戻す
+#   1. サーバーが origin secret を要求しないようにする。proxy とヘッダーは残す (適用済み)
+#   2. host_proxied を false にして、domain mapping で直接受ける。問題があれば true に戻す (この状態)
 #   3. cloudflare_ruleset.origin_secret、my-origin-secret とその権限、moved ブロックを消す
 # 1 と 2 を同時に行うと、サーバーが origin secret を要求したままヘッダーが付かなくなり、403 を返す時間ができる。
 #
@@ -202,7 +202,7 @@ module "mycroblog" {
 # (SSL モードが strict のため) Cloudflare が 526 を返す。その場合は上の cloudflare.proxied を一時的に false にして更新させる。
 
 locals {
-  host_proxied = true
+  host_proxied = false
 }
 
 resource "cloudflare_dns_record" "host" {
