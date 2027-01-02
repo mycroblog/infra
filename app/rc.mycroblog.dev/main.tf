@@ -194,7 +194,7 @@ module "mycroblog" {
 # rc.mycroblog.dev の DNS と、Cloudflare の proxy を外す移行 (2027-01)
 #   1. サーバーが origin secret を要求しないようにする。proxy とヘッダーは残す (この状態)
 #   2. host_proxied を false にして、domain mapping で直接受ける。問題があれば true に戻す
-#   3. cloudflare_ruleset.origin_secret と moved ブロックを消す
+#   3. cloudflare_ruleset.origin_secret、my-origin-secret とその権限、moved ブロックを消す
 # 1 と 2 を同時に行うと、サーバーが origin secret を要求したままヘッダーが付かなくなり、403 を返す時間ができる。
 #
 # domain mapping の証明書は、proxy なしの CNAME (ghs.googlehosted.com) で発行された (2026-11-09。有効期限は 2027-02-07)。
@@ -227,6 +227,34 @@ resource "cloudflare_ruleset" "origin_secret" {
   lifecycle {
     ignore_changes = [rules]
   }
+}
+
+# 古いリビジョンは起動時にこの secret を読む。モジュールに任せるとサービスの更新より先に削除され、
+# その間に起動したインスタンスが失敗するため、移行が終わるまでここで残す。
+resource "google_secret_manager_secret" "origin_secret" {
+  project   = local.project_id
+  secret_id = "my-origin-secret"
+
+  replication {
+    auto {}
+  }
+}
+
+resource "google_secret_manager_secret_iam_member" "origin_secret" {
+  project   = local.project_id
+  secret_id = google_secret_manager_secret.origin_secret.id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${local.server_service_account}"
+}
+
+moved {
+  from = module.mycroblog.module.secrets.google_secret_manager_secret.this["my-origin-secret"]
+  to   = google_secret_manager_secret.origin_secret
+}
+
+moved {
+  from = module.mycroblog.module.app.google_secret_manager_secret_iam_member.server["my-origin-secret"]
+  to   = google_secret_manager_secret_iam_member.origin_secret
 }
 
 moved {
