@@ -2,7 +2,7 @@
 # mycroblog/my の deploy/opentofu/examples/gcp-cloud-run-neon をもとに、以下を変えている。
 #   - DB: Neon を db-neon で作る (Free プラン)
 #   - KEK: Cloud KMS に置く
-#   - 入口: Cloud Run の domain mapping (Cloudflare は DNS だけ。下の host_proxied を参照)
+#   - 入口: Cloud Run の domain mapping (Cloudflare は DNS だけ。下の cloudflare_dns_record.host を参照)
 #   - メディア: rc-media.mycroblog.dev から Cloudflare のキャッシュ越しに配信する
 #   - 監視: monitoring-gcp を入れる
 #   - 課金: billing section ではなく settings で、mycroblog にある BigQuery エクスポートを読む
@@ -190,97 +190,18 @@ module "mycroblog" {
   ]
 }
 
-# ---------------------------------------------------------------------------------------------------------------------------------
-# rc.mycroblog.dev の DNS と、Cloudflare の proxy を外す移行 (2027-01)
-#   1. サーバーが origin secret を要求しないようにする。proxy とヘッダーは残す (適用済み)
-#   2. host_proxied を false にして、domain mapping で直接受ける。問題があれば true に戻す (この状態)
-#   3. cloudflare_ruleset.origin_secret、my-origin-secret とその権限、moved ブロックを消す
-# 1 と 2 を同時に行うと、サーバーが origin secret を要求したままヘッダーが付かなくなり、403 を返す時間ができる。
+# rc.mycroblog.dev の DNS。Cloudflare の proxy は使わず、domain mapping で直接受ける (2027-01 に proxy を外した)。
 #
 # domain mapping の証明書は、proxy なしの CNAME (ghs.googlehosted.com) で発行された (2026-11-09。有効期限は 2027-02-07)。
 # proxy 越しで更新されるかは確認されていない。rc-media は proxy 越しのままなので、更新に失敗すると
 # (SSL モードが strict のため) Cloudflare が 526 を返す。その場合は上の cloudflare.proxied を一時的に false にして更新させる。
-
-locals {
-  host_proxied = false
-}
-
 resource "cloudflare_dns_record" "host" {
   zone_id = local.cloudflare_zone_id
   name    = local.host
   type    = "CNAME"
   content = "ghs.googlehosted.com"
-  proxied = local.host_proxied
+  proxied = false
   ttl     = 1 # 自動
-}
-
-# サーバーの新しいリビジョンに切り替わるまで、古いリビジョンが要求するヘッダーを付け続ける。
-# 値を生成する random_password はモジュールの中にあって引き継げず、この移行で消える。
-# そのため、ルールは Cloudflare にある今の中身のまま残し (ignore_changes)、ここには書かない。
-resource "cloudflare_ruleset" "origin_secret" {
-  zone_id = local.cloudflare_zone_id
-  name    = "my origin secret"
-  kind    = "zone"
-  phase   = "http_request_late_transform"
-  rules   = []
-
-  lifecycle {
-    ignore_changes = [rules]
-  }
-}
-
-# 古いリビジョンは起動時にこの secret を読む。モジュールに任せるとサービスの更新より先に削除され、
-# その間に起動したインスタンスが失敗するため、移行が終わるまでここで残す。
-resource "google_secret_manager_secret" "origin_secret" {
-  project   = local.project_id
-  secret_id = "my-origin-secret"
-
-  replication {
-    auto {}
-  }
-}
-
-resource "google_secret_manager_secret_iam_member" "origin_secret" {
-  project   = local.project_id
-  secret_id = google_secret_manager_secret.origin_secret.id
-  role      = "roles/secretmanager.secretAccessor"
-  member    = "serviceAccount:${local.server_service_account}"
-}
-
-moved {
-  from = module.mycroblog.module.secrets.google_secret_manager_secret.this["my-origin-secret"]
-  to   = google_secret_manager_secret.origin_secret
-}
-
-moved {
-  from = module.mycroblog.module.app.google_secret_manager_secret_iam_member.server["my-origin-secret"]
-  to   = google_secret_manager_secret_iam_member.origin_secret
-}
-
-moved {
-  from = module.mycroblog.module.ingress_cloudflare.cloudflare_dns_record.host
-  to   = cloudflare_dns_record.host
-}
-
-moved {
-  from = module.mycroblog.module.ingress_cloudflare.cloudflare_ruleset.transform
-  to   = cloudflare_ruleset.origin_secret
-}
-
-# ゾーンには phase ごとに ruleset が 1 つしか作れない。作り直すと衝突するため、rc-media 用の ruleset として引き継ぐ
-moved {
-  from = module.mycroblog.module.ingress_cloudflare.cloudflare_ruleset.cache
-  to   = module.mycroblog.module.ingress_media.cloudflare_ruleset.cache
-}
-
-moved {
-  from = module.mycroblog.module.ingress_cloudflare.cloudflare_ruleset.config
-  to   = module.mycroblog.module.ingress_media.cloudflare_ruleset.config
-}
-
-moved {
-  from = module.mycroblog.module.ingress_cloudflare.cloudflare_ruleset.firewall
-  to   = module.mycroblog.module.ingress_media.cloudflare_ruleset.firewall
 }
 
 # ボイスチャット (voice = p2p) の TURN。ブラウザ同士が直接つながらないときに音声を中継する。料金は月 1,000 GB まで無料 (2026-10 時点)。
